@@ -1,0 +1,7 @@
+#!/bin/bash
+
+for f in *.flac *.mp3; do
+  printf '%-45s ' "$f"
+  ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | grep -E "^\s+(I|Peak):" | awk '{printf "%s %s  ", $2, $3}'
+  echo
+done
