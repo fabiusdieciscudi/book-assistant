@@ -1,0 +1,1 @@
+source .venv/bin/activate && python artifact-probe.py --ref $CLONED_VOICES/synthesized/Qwen3/it/Qw3-031M-eA-pN-tG-vN.flac "$HOME/Encrypted/1/Jacques Messadié/1. Jacques Messadié gioca a sciarada/Libro/target/audio/Sample with artifacts.flac"
