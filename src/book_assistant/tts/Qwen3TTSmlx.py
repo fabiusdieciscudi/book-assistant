@@ -8,7 +8,7 @@ import tempfile
 import numpy as np
 import soundfile as sf
 from pathlib import Path
-from book_assistant.Commons import debug, is_debug, log, warning
+from book_assistant.Commons import debug, is_debug, log, warning, stdout_to_debug
 from .Qwen3TTSbase import _Qwen3TTSBase, _SharedModel, Qwen3Params, CLONE_PROMPT, DESIGN_PROMPT, _VOICE_NAMES, \
     _BASE_MODEL_MLX, _CUSTOM_VOICE_MODEL_MLX, _VOICE_DESIGN_MODEL_MLX
 
@@ -152,28 +152,29 @@ class Qwen3TTSmlx(_Qwen3TTSBase):
             tmp_path = tmp.name
         self._model.generate = observed_generate
         try:
-            generate_audio(
-                text=text,
-                # Speed is applied by TTSCommand after generation: the Qwen3 model ignores it
-                # ("not directly supported yet" in mlx-audio), so passing it here would be a no-op
-                # today and a double application if a future mlx-audio supported it.
-                speed=1.0,
-                model=self._model,
-                voice=self._voice_name,
-                ref_audio=self._ref_audio,
-                ref_text=self._ref_text,
-                lang_code=self._language,
-                language=self._language.upper(),
-                speaker=self._voice_name,
-                voice_prompt=self._ref_audio,
-                instruct=instruct,
-                output_path=os.path.dirname(tmp_path),
-                file_prefix=os.path.basename(tmp_path).replace(".wav", ""),
-                audio_format="wav",
-                join_audio=True,
-                play=False,
-                verbose=is_debug(),
-                **extra)
+            with stdout_to_debug():         # mlx-audio prints its verbose output on stdout
+                generate_audio(
+                    text=text,
+                    # Speed is applied by TTSCommand after generation: the Qwen3 model ignores it
+                    # ("not directly supported yet" in mlx-audio), so passing it here would be a no-op
+                    # today and a double application if a future mlx-audio supported it.
+                    speed=1.0,
+                    model=self._model,
+                    voice=self._voice_name,
+                    ref_audio=self._ref_audio,
+                    ref_text=self._ref_text,
+                    lang_code=self._language,
+                    language=self._language.upper(),
+                    speaker=self._voice_name,
+                    voice_prompt=self._ref_audio,
+                    instruct=instruct,
+                    output_path=os.path.dirname(tmp_path),
+                    file_prefix=os.path.basename(tmp_path).replace(".wav", ""),
+                    audio_format="wav",
+                    join_audio=True,
+                    play=False,
+                    verbose=is_debug(),
+                    **extra)
 
             if not os.path.exists(tmp_path) or os.path.getsize(tmp_path) == 0:
                 raise RuntimeError(f"generate_audio silently failed: '{tmp_path}' empty or missing")

@@ -7,6 +7,8 @@
 Commons.py — Shared utilities for BookAssistant.
 """
 
+import contextlib
+import io
 import sys
 import time
 import traceback
@@ -196,6 +198,52 @@ def debug(message: str) -> None:
         _log(magenta(message), "DEBUG", message)
     elif debugging_to_file:
         _log_to_file("DEBUG", message)
+
+class _LineForwarder(io.TextIOBase):
+    """A text stream that sends each complete line written to it to a function, without colour codes."""
+
+    def __init__(self, sink: Callable[[str], None]):
+        super().__init__()
+        self._sink = sink
+        self._pending = ""
+
+    def writable(self) -> bool:
+        return True
+
+    def write(self, s: str) -> int:
+        self._pending += s
+        *lines, self._pending = self._pending.split("\n")
+        for line in lines:
+            self._emit(line)
+        return len(s)
+
+    def flush(self) -> None:
+        pass                    # print(..., end="", flush=True) must not cut a line in half
+
+    def drain(self) -> None:
+        """Send the last line, if it wasn't terminated by a newline."""
+        if self._pending:
+            self._emit(self._pending)
+            self._pending = ""
+
+    def _emit(self, line: str) -> None:
+        line = _ANSI_PATTERN.sub('', line.split("\r")[-1]).rstrip()   # only what's left after a carriage return
+        if line:
+            self._sink(line)
+
+@contextlib.contextmanager
+def stdout_to_debug():
+    """Send to debug() what is printed on stdout for the duration of the block (e.g. the verbose output of a library).
+
+    The redirection is global for the process: during the block, what any other thread prints on stdout goes
+    to debug() as well.
+    """
+    forwarder = _LineForwarder(debug)
+    try:
+        with contextlib.redirect_stdout(forwarder):
+            yield
+    finally:
+        forwarder.drain()
 
 def set_debug(_debug: bool) -> None:
     """Enable or disable verbose debug logging globally.
