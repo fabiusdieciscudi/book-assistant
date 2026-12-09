@@ -3,6 +3,7 @@
 
 SHELL       := bash
 VENV        := .venv
+PYTHON      := 3.13
 PIP_MIN     := 26.3
 CERTIFI_MIN := 2026.10.19
 
@@ -12,7 +13,8 @@ venv-prepare: venv-clean venv-init pip-install-tools pip-check-version pip-insta
 	@true
 
 venv-init:
-	python3 -m venv $(VENV)
+#	python3 -m venv $(VENV)
+	uv venv --seed --python $(PYTHON) $(VENV)
 
 venv-clean:
 	rm -rfv $(VENV)
@@ -21,14 +23,14 @@ venv-bash:
 	bash --rcfile <(echo "source $(VENV)/bin/activate") -i
 
 pip-install-tools:
-	source $(VENV)/bin/activate && pip install --upgrade "pip>=$(PIP_MIN)"
-	source $(VENV)/bin/activate && pip install --upgrade pip-tools pip-audit "certifi>=$(CERTIFI_MIN)"
+	source $(VENV)/bin/activate && pip --python $(VENV) install --upgrade "pip>=$(PIP_MIN)"
+	source $(VENV)/bin/activate && pip --python $(VENV) install --upgrade pip-tools pip-audit "certifi>=$(CERTIFI_MIN)"
 
 pip-install: pip-install-tools
-	source $(VENV)/bin/activate && yes | pip uninstall qwen-tts
-	source $(VENV)/bin/activate && pip install -r requirements.txt --require-hashes
-	source $(VENV)/bin/activate && pip install --no-deps qwen-tts==0.1.1
-	source $(VENV)/bin/activate && pip install -e .
+	source $(VENV)/bin/activate && yes | pip --python $(VENV) uninstall qwen-tts
+	source $(VENV)/bin/activate && pip --python $(VENV) install -r requirements.txt --require-hashes
+	source $(VENV)/bin/activate && pip --python $(VENV) install --no-deps qwen-tts==0.1.1
+	source $(VENV)/bin/activate && pip --python $(VENV) install -e .
 
 pip-compile: pip-check-version
 	source $(VENV)/bin/activate && pip-compile -v --generate-hashes requirements.in --output-file=requirements.txt
@@ -37,7 +39,7 @@ pip-audit: pip-check-version
 	source $(VENV)/bin/activate && pip-audit
 
 pip-freeze: pip-check-version
-	source $(VENV)/bin/activate && pip freeze
+	source $(VENV)/bin/activate && pip --python $(VENV) freeze
 
 pip-check-version:
 	source $(VENV)/bin/activate && python -c "import sys, pip; \
