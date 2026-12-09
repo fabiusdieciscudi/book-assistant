@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: © 2026-present Fabius Dieciscudi
 # SPDX-License-Identifier: MIT
 
+# E.g.: PYTEST_ARGS='-k 086M'
 PYTEST_ARGS=
 
 # E.g.: GRAMMAR_OPTS='--runs 3' or GRAMMAR_OPTS='--no-cache'
