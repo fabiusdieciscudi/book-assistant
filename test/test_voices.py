@@ -9,10 +9,11 @@ build/repositories/voices if not already there (delete that folder to clone it a
 listed in native-voices.conf (file name: voice name), next to this file. Each voice reads a sample text, rendered as an
 MP3 file in build/test-results; voices already rendered (a non-empty file) aren't rendered again, and with
 --skip-rendered their tests are skipped. Every file is then transcribed with Whisper and the test fails if the transcription differs too much from the sample text (word error rate
-above MAX_WORD_ERROR_RATE). The tts command logs at the debug level (shown by pytest for the failed tests, or always
-with -s).
+above MAX_WORD_ERROR_RATE). The tts command logs at the debug level (shown by pytest for the failed tests, or as they are
+produced with -s).
 """
 
+import contextlib
 import os
 import re
 import shutil
@@ -209,12 +210,16 @@ def _check_voice(voice: str, name: str, output_path: Path, tmp_path: Path, reque
         with capsys.disabled():
             print(f"Already rendered: {output_path}")
     else:
-        # Requested only here, so that the TTS models aren't loaded when all the voices are already rendered
-        tts_command = request.getfixturevalue("tts_command")
-        text_file = tmp_path / "sample.txt"
-        text_file.write_text(f"[{voice}]: {text}\n", encoding="utf-8")
-        tts_command._output_file_name = str(output_path)
-        tts_command.generate_wav_from_file(str(text_file))
+        # capsys captures the output of the test even with -s, showing it only when the test ends: with -s, the log of
+        # the tts command (which can run for a long time) is shown as it is produced
+        live = request.config.getoption("capture") == "no"
+        with capsys.disabled() if live else contextlib.nullcontext():
+            # Requested only here, so that the TTS models aren't loaded when all the voices are already rendered
+            tts_command = request.getfixturevalue("tts_command")
+            text_file = tmp_path / "sample.txt"
+            text_file.write_text(f"[{voice}]: {text}\n", encoding="utf-8")
+            tts_command._output_file_name = str(output_path)
+            tts_command.generate_wav_from_file(str(text_file))
 
     import librosa
     import soundfile as sf
