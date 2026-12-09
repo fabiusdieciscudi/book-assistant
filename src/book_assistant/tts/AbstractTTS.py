@@ -101,9 +101,9 @@ class AbstractTTS(ABC):
         Resolution order
         ----------------
         1. If *local_dir* is given and contains at least one file, use it as-is.
-        2. If the model is already present in the standard HF cache
-           (``~/.cache/huggingface/hub/``), return that snapshot path.
-        3. Otherwise download via ``snapshot_download()`` and return the path.
+        2. Otherwise ``snapshot_download()`` into the standard HF cache (``~/.cache/huggingface/hub/``): it downloads
+           only the files missing from the cached snapshot (e.g. after an interrupted download) and, without a
+           connection (or with ``HF_HUB_OFFLINE=1``), returns the cached snapshot.
 
         :param repo_id:         HuggingFace repository id, e.g. ``"Qwen/Qwen3-TTS-12Hz-1.7B-Base"``.
         :param local_dir:       explicit local directory (used by Piper / CSMTTS).
@@ -129,18 +129,13 @@ class AbstractTTS(ABC):
             return local_dir
 
         # ── 2. standard HF cache ──────────────────────────────────────────────
-        cached = _hf_snapshot_path(repo_id, revision)
-        if cached is not None:
-            debug(f"Model '{repo_id}' found in HF cache: {cached}")
-            return str(cached)
-
-        # ── 3. download ───────────────────────────────────────────────────────
-        debug(f"Model '{repo_id}' not in cache - downloading...")
+        # Not just looking for the snapshot folder: it exists even if a download was interrupted, without all the files
+        debug(f"Model '{repo_id}': checking the HF cache, downloading what's missing...")
         kwargs = dict(repo_id=repo_id, revision=revision)
         if allow_patterns:
             kwargs["allow_patterns"] = allow_patterns
         path = snapshot_download(**kwargs)
-        debug("Download completed")
+        debug(f"Model '{repo_id}' at {path}")
         return path
 
 
