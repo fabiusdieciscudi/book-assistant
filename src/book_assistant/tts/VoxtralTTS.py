@@ -10,8 +10,6 @@
 # Until that is resolved, only preset voices are available here.
 
 import numpy as np
-import mlx.core as mx
-from transformers import logging as hf_logging
 from .AbstractTTS import AbstractTTS
 from book_assistant.Commons import debug, is_debug
 
@@ -77,6 +75,7 @@ class VoxtralTTS(AbstractTTS):
 
     def _deferred_init(self):
         from mlx_audio.tts.utils import load as mlx_load
+        from transformers import logging as hf_logging     # lazy: it takes a while, paid by every command at startup
 
         debug(f"Loading Voxtral ({self._quantization}) from '{self._model_repo}'")
 
@@ -114,6 +113,7 @@ class VoxtralTTS(AbstractTTS):
 
     def close(self):
         if self._initialized:
+            import mlx.core as mx       # lazy: mlx is only installed on Apple Silicon (see requirements.in)
             del self._model
             mx.metal.clear_cache()
             self._initialized = False

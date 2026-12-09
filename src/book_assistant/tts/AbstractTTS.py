@@ -5,7 +5,6 @@
 
 import os
 import numpy as np
-import torch
 from abc import ABC, abstractmethod
 from pathlib import Path
 from book_assistant.Commons import log, debug
@@ -16,6 +15,7 @@ def _find_device() -> str:
     global device
 
     if not device:
+        import torch        # lazy: importing torch takes seconds, which every command would pay at startup
         device = "mps" if torch.backends.mps.is_available() else "cpu"
         log(f"Selected device: {device.upper()}")
 
