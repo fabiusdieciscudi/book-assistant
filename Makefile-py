@@ -25,6 +25,7 @@ venv-bash:
 pip-install-tools:
 	source $(VENV)/bin/activate && pip --python $(VENV) install --upgrade "pip>=$(PIP_MIN)"
 	source $(VENV)/bin/activate && pip --python $(VENV) install --upgrade pip-tools pip-audit "certifi>=$(CERTIFI_MIN)"
+	source $(VENV)/bin/activate && pip --python $(VENV) install uv
 
 pip-install: pip-install-tools
 	source $(VENV)/bin/activate && yes | pip --python $(VENV) uninstall qwen-tts
