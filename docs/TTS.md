@@ -14,6 +14,12 @@ python BookAssistant.py tts <path> --output <file.wav>
 
 If `--output` is omitted, the audio is written to **stdout** (useful for piping).
 
+The language of the text is given with `--language` (default: `english`): it is passed to the Qwen3 voices, which can speak any of their languages. The other voices speak the language they were made for, whatever `--language` says (see [Voices](#voices)).
+
+```bash
+python BookAssistant.py tts chapter01.txt --language italian --output chapter01.wav
+```
+
 ---
 
 ## Input File Format
@@ -109,9 +115,9 @@ The following voices are available by name in config files.
 | `Piper:Paola`    | it_IT-paola-medium   |
 | `Piper:Aurora`   | it_IT-aurora-medium  |
 
-### Qwen3 voices (Italian)
+### Qwen3 voices (any language: `--language`)
 
-Neural voices running locally via MLX (Apple Silicon) or PyTorch. See [Qwen3 Generation Parameters](#qwen3-generation-parameters) for tuning options.
+Neural voices running locally via MLX (Apple Silicon) or PyTorch. See [Qwen3 Generation Parameters](#qwen3-generation-parameters) for tuning options. They speak the language given with `--language`: `chinese`, `english` (the default), `french`, `german`, `italian`, `japanese`, `korean`, `portuguese`, `russian` or `spanish`. The same holds for the cloned voices (`--qwen3-clone-config`) and the extra checkpoints (`--qwen3-model-config`). Each preset speaker has a native language, which gives the best results, but can speak all of them.
 
 | Name             | Character |
 |------------------|-----------|
@@ -439,6 +445,7 @@ ffmpeg -i chapter.lrc chapter.srt
 | Option                        | Description                                                             |
 |-------------------------------|-------------------------------------------------------------------------|
 | `--output <file>`             | Output file path. Defaults to stdout.                                   |
+| `--language <language>`       | Language of the text, for the Qwen3 voices: `chinese`, `english`, `french`, `german`, `italian`, `japanese`, `korean`, `portuguese`, `russian`, `spanish` (default: `english`). The other voices speak their own language. |
 | `--format <fmt>`              | Output format: any format libsndfile can write, e.g. `WAV`, `FLAC`, `MP3`, `OGG` (default: `WAV`). |
 | `--compression <n>`           | Compression level 0–99 for MP3 (default: `0`).                          |
 | `--voices-config <file>`      | Speaker-to-voice mapping. Repeatable.                                   |

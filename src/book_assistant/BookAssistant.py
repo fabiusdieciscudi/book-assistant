@@ -38,6 +38,7 @@ if __name__ == '__main__':
     parser.add_argument("--colour", action="store_true", default=False, help="Keep the colours in the log file, as on the terminal.")
     parser.add_argument("--dry-run", action="store_true", default=False, help="Validate without time-expensive operations.")
     parser.add_argument("--timeout", type=float, default=None, help="Timeout in seconds.")
+    parser.add_argument("--language", type=str.lower, default=None, help="Language of the text.")
 
     for command in command_map.values():
         command.process_args(parser)

@@ -50,6 +50,12 @@ _DEFAULT_PAUSE_LINES: set[str] = {"", "***"}
 _LOSSY_FORMATS = {"MP3", "OGG"}
 
 
+# The languages of the Qwen3 models, as passed to them. The other engines speak the language of their voice.
+LANGUAGES = ("chinese", "english", "french", "german", "italian", "japanese", "korean", "portuguese", "russian",
+             "spanish")
+DEFAULT_LANGUAGE = "english"
+
+
 def _dump_config(name: str, config: dict) -> None:
     if config:
         debug(f"{name}:")
@@ -419,6 +425,8 @@ class TTSCommand(CommandBase):
         parser.add_argument("--list-unused",  action="store_true", default=False,            help="List the available voices not assigned in the voices config, without rendering")
 
     def run(self, args) -> None:
+        if args.language is not None and args.language not in LANGUAGES:     # validated now, before any file
+            raise ValueError(f"Unsupported language: {args.language} - valid values: {', '.join(LANGUAGES)}")
         if getattr(args, "list_unused", False):
             self._setup_from_args(args)
             self._list_unused()
@@ -448,6 +456,7 @@ class TTSCommand(CommandBase):
                     subtitles=args.subtitles,
                     subtitle_speakers=args.subtitle_speakers,
                     paragraph_pause=args.paragraph_pause,
+                    language=args.language or DEFAULT_LANGUAGE,
                     check_params=CheckParams(retries=args.retries,
                                              min_seconds_per_word=args.min_seconds_per_word,
                                              max_pitch_ratio=args.max_pitch_ratio,
@@ -503,10 +512,14 @@ class TTSCommand(CommandBase):
                subtitles=False,
                subtitle_speakers=False,
                paragraph_pause=0.1,
+               language=DEFAULT_LANGUAGE,
                check_params: CheckParams = CheckParams(),
                dry_run=False) -> None:
         if check_params.retries < 0:
             raise ValueError(f"--retries can't be negative: {check_params.retries}")
+        if language not in LANGUAGES:
+            raise ValueError(f"Unsupported language: {language} - valid values: {', '.join(LANGUAGES)}")
+        log(f"Language of the Qwen3 voices: {language}")
         self._checker = SegmentChecker(check_params)
         self._labels_file_name    = timestamps
         self._marks: list[tuple[int, str, str]] = []      # (position in samples, "scene" or "beat", numbered title)
@@ -574,17 +587,17 @@ class TTSCommand(CommandBase):
             "Piper:Paola":    PiperTTS("it_IT-paola-medium",   "italian", "rhasspy/piper-voices", "it/it_IT/paola/medium",   22050, "v1.0.0"),
             "Piper:Aurora":   PiperTTS("it_IT-aurora-medium",  "italian", "kirys79/piper_italiano", "Aurora", 22050),
 
-            "Qwen3":          Qwen3TTS("",         "italian", params=q3params),
-            "Qwen3:Aiden":    Qwen3TTS("aiden",    "italian", params=q3params),
-            "Qwen3:Dylan":    Qwen3TTS("dylan",    "italian", params=q3params),
-            "Qwen3:Eric":     Qwen3TTS("eric",     "italian", params=q3params),
-            "Qwen3:Ono Anna": Qwen3TTS("ono_anna", "italian", params=q3params),
-            "Qwen3:Ryan":     Qwen3TTS("ryan",     "italian", params=q3params),
-            "Qwen3:Serena":   Qwen3TTS("serena",   "italian", params=q3params),
-            "Qwen3:Sohee":    Qwen3TTS("sohee",    "italian", params=q3params),
-            "Qwen3:Uncle Fu": Qwen3TTS("uncle_fu", "italian", params=q3params),
-            "Qwen3:Vivian":   Qwen3TTS("vivian",   "italian", params=q3params),
-            "Qwen3:Design":   Qwen3TTS("design",   "italian", params=q3params),
+            "Qwen3":          Qwen3TTS("",         language, params=q3params),
+            "Qwen3:Aiden":    Qwen3TTS("aiden",    language, params=q3params),
+            "Qwen3:Dylan":    Qwen3TTS("dylan",    language, params=q3params),
+            "Qwen3:Eric":     Qwen3TTS("eric",     language, params=q3params),
+            "Qwen3:Ono Anna": Qwen3TTS("ono_anna", language, params=q3params),
+            "Qwen3:Ryan":     Qwen3TTS("ryan",     language, params=q3params),
+            "Qwen3:Serena":   Qwen3TTS("serena",   language, params=q3params),
+            "Qwen3:Sohee":    Qwen3TTS("sohee",    language, params=q3params),
+            "Qwen3:Uncle Fu": Qwen3TTS("uncle_fu", language, params=q3params),
+            "Qwen3:Vivian":   Qwen3TTS("vivian",   language, params=q3params),
+            "Qwen3:Design":   Qwen3TTS("design",   language, params=q3params),
 
             "AzzurraVoice":   AzzurraVoiceTTS(),
 
@@ -607,14 +620,14 @@ class TTSCommand(CommandBase):
 
         for key, value in qwen3_clone_map.items():
             if "@" not in key:
-                tts_by_name[f"Qwen3:{key}"] = Qwen3TTS(value, "italian", ref_text=qwen3_clone_map.get(f"{key}@ref", ""), params=q3params)
+                tts_by_name[f"Qwen3:{key}"] = Qwen3TTS(value, language, ref_text=qwen3_clone_map.get(f"{key}@ref", ""), params=q3params)
 
         for key, repo_id in qwen3_model_map.items():
             # Registers a fine-tuned, CustomVoice-API-compatible checkpoint
             # (e.g. an Italian-expressive fine-tune) under a new model_size
             # key, and exposes it as "Qwen3:<key>" using the default speaker.
             register_custom_voice_model(key, pt_repo=repo_id, mlx_repo=repo_id)
-            tts_by_name[f"Qwen3:{key}"] = Qwen3TTS("", "italian", model_size=key, params=q3params)
+            tts_by_name[f"Qwen3:{key}"] = Qwen3TTS("", language, model_size=key, params=q3params)
 
         for speaker, voice_params in self._voice_params_by_speaker.items():
             tts_name = self._tts_name_by_speaker[speaker]
