@@ -34,6 +34,7 @@ _ANSI_PATTERN = re.compile(r'\033\[[0-9;]*[A-Za-z]')
 RED     = "\033[31m"
 YELLOW  = "\033[93m"
 GREEN   = "\033[32m"
+BLUE    = "\033[34m"
 MAGENTA = "\033[35m"
 CYAN    = "\033[36m"
 RESET   = "\033[0m"   # Resets all attributes back to the terminal default.
@@ -74,6 +75,14 @@ def green2(line: str, start_pos: int, end_pos: int) -> str:
 def green(line: str) -> str:
     """Colour the entire *line* in green."""
     return green2(line, 0, len(line))
+
+def blue2(line: str, start_pos: int, end_pos: int) -> str:
+    """Colour a substring of *line* in blue."""
+    return coloured(line, start_pos, end_pos, BLUE)
+
+def blue(line: str) -> str:
+    """Colour the entire *line* in blue."""
+    return blue2(line, 0, len(line))
 
 def magenta2(line: str, start_pos: int, end_pos: int) -> str:
     """Colour a substring of *line* in magenta."""

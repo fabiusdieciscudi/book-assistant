@@ -9,6 +9,8 @@ A command-line toolkit for authors, providing spell checking, typographic valida
 - **[`stats`](docs/STATS.md)**                          — per-chapter statistics: words, sentences, *cartelle*, readability indexes
 - **[`tts`](docs/TTS.md)**                              — converts text to speech with multi-voice, multi-speaker narration support
 - **[`check-guillemets`](docs/CHECK_GUILLEMETS.md)**    — validates punctuation around guillemets (`«»`) according to Italian typographic conventions
+- **[`grammarcheck`](docs/GRAMMARCHECK.md)**            — checks each paragraph against a closed list of grammar rules, with the Claude API
+- **[`llmtask`](docs/LLMTASK.md)**                      — performs a task described in a prompt (a summary, a check…) on a chapter or on each paragraph, with the Claude API
 - **[`html2txt`](docs/HTML2TXT.md)**                    — converts XHTML chapters (e.g. from TeX4ht) to plain `.txt`
 - **[`fix-transparency`](docs/FIX_TRANSPARENCY.md)**    — removes grey-halo artefacts from PNG illustrations caused by near-transparent alpha residue
 - **[`publish-wp`](docs/PUBLISH_WP.md)**                — publishes HTML chapters to existing WordPress pages
@@ -32,6 +34,12 @@ This is because it uses [LanguageTool](https://languagetool.org/), whose engine 
 
 ```bash
 export JAVA17_HOME=/path/to/java17
+```
+
+The `grammarcheck` and `llmtask` commands use the Claude API and require an API key in the `ANTHROPIC_API_KEY` environment variable.
+
+```bash
+export ANTHROPIC_API_KEY=sk-ant-...
 ```
 
 The `tts` command renders voices locally. Models are downloaded from HuggingFace on first use and cached locally (several GB for the neural voices); later runs work offline. On Apple Silicon Macs, Qwen3 and Voxtral voices run on MLX; on other platforms Qwen3 uses PyTorch and Voxtral is not available. The `MacOS:*` voices use the system `say` command and require macOS.
@@ -70,6 +78,7 @@ Do not move the script: it detects the Python file position by looking at its ow
 | `--colour`          | Keep the colours in the log file, as on the terminal (requires `--log-file`). |
 | `--version`         | Print version number.                                        |
 | `--dry-run`         | Validate input without performing time-expensive operations. |
+| `--timeout <seconds>` | Timeout in seconds: its meaning and its default depend on the command (see `spellcheck`, `grammarcheck` and `llmtask`). |
 
 ---
 
@@ -132,6 +141,48 @@ BookAssistant check-guillemets <path>
 ```
 
 → See [CHECK_GUILLEMETS.md](docs/CHECK_GUILLEMETS.md) for full documentation.
+
+---
+
+### `grammarcheck`
+
+Checks each paragraph against a closed list of grammar rules (YAML), with the Claude API. Only violations of the listed rules are reported, each with its rule id and level; rules can be enabled and disabled like compiler warnings, and results are cached per paragraph.
+
+```bash
+BookAssistant grammarcheck <path> [--rules my-rules.yaml] [--rule-settings book.rules] [--min-level warning]
+```
+
+> [!WARNING]
+> **The built-in Italian rules are experimental and not consolidated.** Several of them have not yet been checked against a source (they are marked "(da verificare)" in the rules file), and their wording, levels and defaults may still change. Treat every finding as a suggestion: the final judgement is the author's.
+
+> [!NOTE]
+> **The model doesn't know that the text is fiction.** It sees one paragraph at a time, plus the previous one as context. Some models, such as Claude Opus 5.5, run safety classifiers for offensive cybersecurity and biology that may block a request: a dialogue in which a character threatens someone or talks about a crime is unlikely to trigger them, but a detailed description (for instance, of how to prepare a poison) might. A blocked paragraph is reported as failed, and can be checked again with another model (e.g. `--paragraphs 87 --llm-model claude-sonnet-5-5`).
+>
+> It is advisable to tell the model what the text is with a notes file passed with `--prompt-file`, for instance:
+>
+> ```
+> Il testo è un romanzo in revisione. I dialoghi riportano le parole dei personaggi, che possono
+> parlare in modo colloquiale, gergale o scorretto per scelta dell'autore: segnala comunque le
+> violazioni, ma tieni presente che nel discorso diretto possono essere intenzionali.
+> ```
+>
+> This helps the model judge the dialogue; whether the safety classifiers take it into account is not documented.
+
+→ See [GRAMMARCHECK.md](docs/GRAMMARCHECK.md) for full documentation.
+
+---
+
+### `llmtask`
+
+Performs a task described by the author in one or more prompt files (a summary, a list of the characters, a check of the timeline…) on each file, sent whole, or on each paragraph, with the Claude API, and prints the answers. The answer is free text: what to do and how to answer is up to the prompt. Answers are cached.
+
+```bash
+BookAssistant llmtask <path> --prompt-file task.md [--prompt-file notes.md] [--unit chapter|paragraph]
+```
+
+The note above on the model not knowing that the text is fiction applies here too: the author's notes can be passed as a further `--prompt-file`.
+
+→ See [LLMTASK.md](docs/LLMTASK.md) for full documentation.
 
 ---
 
