@@ -10,6 +10,7 @@ idna>=3.15
 soupsieve>=4.0.0
 urllib3>=2.8.0
 
+anthropic==2.20.0                # grammarcheck
 beautifulsoup4==4.14.3
 espeakng-loader==0.2.4
 huggingface-hub==1.11.0; sys_platform == "darwin" and platform_machine == "arm64"   # mlx-audio needs >= 1.0
@@ -25,6 +26,7 @@ phonemizer==3.3.0
 pillow==13.0.0
 piper-tts==1.4.2
 pytest==9.2.0                    # tests only
+pyyaml==6.0.3                    # grammarcheck rules files
 # qwen-tts==0.1.1                 # requires transformers==4.57.3 -- https://github.com/QwenLM/Qwen3-TTS/issues/237
 # installed with --no-deps by the Makefile: its dependencies, where it is used (gradio is only for its demo)
 accelerate==1.12.0; sys_platform != "darwin" or platform_machine != "arm64"

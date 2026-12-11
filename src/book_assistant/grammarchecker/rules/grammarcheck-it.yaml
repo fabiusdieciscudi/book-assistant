@@ -1,0 +1,1457 @@
+# SPDX-FileCopyrightText: © 2026-present Fabius Dieciscudi
+# SPDX-License-Identifier: MIT
+#
+# Italian grammar rules for grammarcheck — version 5 (73 rules).
+#
+# Scope: morphosyntax and grey zones (mood, tense, agreement, pronouns, subordinate clauses, prepositions, verb
+# forms, comparatives, criticised usages, neo-standard traits) and the syntactic uses of the comma. Spelling and
+# typography are left to other tools.
+#
+# Schema keys and code-interpreted values are in English (multi-language tool);
+# rule IDs, areas and all content are in the language of the file.
+#
+#   language    ISO 639-1 code of the rules' language
+#   levels      error   = contrary to the norm of standard written language
+#               warning = grey zone: common in everyday usage, discouraged in careful writing
+#               note    = register variant: report it, the author decides
+#   rules:
+#     id          unique code (prefix = area)
+#     area        grammatical area (language-specific)
+#     level       error | warning | note
+#     enabled     true/false (like a compiler warning)
+#     scope       sentence | paragraph (paragraph rules need the surrounding sentences)
+#     title       short title
+#     rule        checkable statement
+#     lexicon     (optional) closed list of words/expressions the rule applies to
+#     exceptions  cases NOT to be reported (to avoid false positives)
+#     examples    incorrect (with correction) / correct / false_positives (look wrong but are not)
+#     source      reference; "(da verificare)" = not yet checked against a source
+#
+# Rules are formulated independently; sources indicate where to verify them. Abbreviations used in 'source':
+#   DVP   V. Della Valle, G. Patota, Viva il congiuntivo!, Sperling & Kupfer 2011, pp. 88-112
+#         (extract published by the Swiss Federal Chancellery: https://www.bk.admin.ch/dam/it/sd-web/aemAWKE1XYZl/objekt_40116.pdf)
+#   SAB   F. Sabatini, L'«italiano dell'uso medio», 1985: the 35 traits, numbered as in
+#         https://docs.univr.it/documenti/OccorrenzaIns/matdid/matdid974452.pdf
+#   BER   G. Berruto, italiano neo-standard, as summarised in
+#         https://www.unistrapg.it/sites/default/files/docs/OER/LMOOC4SLAV/tratti_piu_importanti_costitutivi_dellitaliano_neo-standard.pdf
+#   TRI-V M. Trifone, L'italiano in testa. Dubbi linguistici: Il verbo, Mondadori Education 2025 (numbered doubts)
+#         https://www.mondadorieducation.it/content/uploads/2025/09/iit-IL-VERBO.pdf
+#   TRI-P M. Trifone, L'italiano in testa. Dubbi linguistici: La preposizione, Mondadori Education 2025 (numbered doubts)
+#         https://www.mondadorieducation.it/content/uploads/2025/09/iit-LA-PREPOSIZIONE.pdf
+#   CRU   Accademia della Crusca, consulenza linguistica / La Crusca per voi
+#   FER   A. Ferrari, La virgola, handout of the seminar for the Swiss Federal Chancellery, Bellinzona 2009
+#         https://www.bk.admin.ch/dam/bk/it/dokumente/komm-ue/Buku%2020101/la_virgola_-_conferenzaprofaferrari2009.pdf.download.pdf/la_virgola.pdf
+#   LV    E. Lombardi Vallauri, Insegnare la virgola in italiano (the 'virgola del Tema', after Mortara Garavelli,
+#         Prontuario di punteggiatura, 2003)
+#         https://is.slu.cz/el/fpf/zima2020/UCJIK026/um/Insegnare_la_virgola_in_italiano-1_LOMBARDI_VALLAURI.pdf
+#   PAS   V. Pastori, Criteri di massima per una corretta interpunzione, Laboratori di scrittura, Università di Milano
+#         https://sites.unimi.it/labs/pdf/7/Interpunzione%20tabella.pdf
+#   FER17 A. Ferrari, Il fondamento comunicativo della punteggiatura italiana contemporanea: il caso della virgola e
+#         del punto e virgola, «Studia de Cultura» 9(1), 2017, DOI 10.24917/20837275.9.1.14
+#         https://studiadecultura.uken.krakow.pl/article/download/3719/3345/12181
+#   LUC   L. G. Luccone, Questione di virgole. Punteggiare rapido e accorto, Laterza, Roma-Bari 2018 (pages from the
+#         table of contents: https://www.ibs.it/pdf/9788858130650.pdf)
+
+language: it
+
+levels:
+  error: "Contrario alla norma dello scritto standard."
+  warning: "Zona grigia: accettato nell'uso medio, sconsigliato nello scritto sorvegliato."
+  note: "Variante di registro: segnalare, decide l'autore."
+
+rules:
+
+  # ---------------------------------------------------------------- CONGIUNTIVO
+
+  - id: CONG-01
+    area: congiuntivo
+    level: error
+    enabled: true
+    scope: sentence
+    title: Congiunzioni che reggono il congiuntivo
+    rule: >
+      Le subordinate introdotte dalle congiunzioni e locuzioni elencate (condizionali, finali, concessive, modali,
+      eccettuative, privative, temporali) vogliono il congiuntivo.
+    lexicon: [a condizione che, a patto che, ammesso che, casomai, "laddove (condizionale)", nell'eventualità che,
+              nel caso che, "ove (condizionale)", qualora, purché, sempreché, sempre che, affinché, acciocché,
+              "perché (finale)", benché, "malgrado (che)", "nonostante (che)", "per quanto (concessivo)",
+              quantunque, sebbene, seppure, come se, "quasi (che)", "a meno che (non)", eccetto che, fuorché,
+              salvo che, tranne che, senza che, prima che]
+    exceptions:
+      - "«perché» causale vuole l'indicativo."
+      - "«nonostante» / «malgrado» seguiti da un nome non introducono una frase."
+      - "«per quanto riguarda», «per quanto so» non sono concessivi."
+      - "«tranne che», «eccetto che», «salvo che» col valore di «solo che» reggono l'indicativo («Andò tutto bene, tranne che pioveva»)."
+      - "«laddove» e «ove» col valore di «mentre» o «dove» reggono l'indicativo."
+      - "«quasi» avverbio («quasi tutti») non introduce una frase."
+    examples:
+      incorrect:
+        - {text: "Te lo dico affinché lo sai.", correction: "Te lo dico affinché lo sappia."}
+        - {text: "Benché era stanco, uscì.", correction: "Benché fosse stanco, uscì."}
+        - {text: "Partì prima che arrivava la tempesta.", correction: "Partì prima che arrivasse la tempesta."}
+      correct:
+        - "Esco perché piove."
+      false_positives:
+        - "Nonostante la pioggia, uscimmo."
+        - "Andò tutto bene, tranne che pioveva."
+    source: "DVP (congiunzioni che richiedono il congiuntivo)"
+
+  - id: CONG-02
+    area: congiuntivo
+    level: error
+    enabled: true
+    scope: sentence
+    title: «Dopo che» vuole l'indicativo
+    rule: >
+      Le temporali introdotte da «dopo che» vanno all'indicativo. Il congiuntivo è un ipercorrettismo nato per
+      analogia con «prima che».
+    examples:
+      incorrect:
+        - {text: "Dopo che sia uscito, chiudi la porta.", correction: "Dopo che è uscito, chiudi la porta."}
+      correct:
+        - "Dopo che fu arrivato, cenammo."
+    source: "(da verificare: grammatiche di riferimento; DVP elenca solo «prima che» tra le temporali col congiuntivo)"
+
+  - id: CONG-03
+    area: congiuntivo
+    level: error
+    enabled: true
+    scope: sentence
+    title: Verbi e nomi di volontà, richiesta, permesso, divieto
+    rule: >
+      Le completive con «che» rette dai verbi e dai nomi elencati vogliono il congiuntivo.
+    lexicon: [volere, desiderare, preferire, pretendere, esigere, "chiedere (= richiedere)", "domandare (= richiedere)",
+              ordinare, comandare, disporre, "decidere (= stabilire)", permettere, concedere, lasciare, accettare,
+              acconsentire, proporre, suggerire, raccomandare, pregare, ottenere, evitare, impedire, vietare,
+              proibire, opporsi, sopportare, fare sì che, augurarsi, sperare,
+              "desiderio (che)", "intenzione (che)", "ordine (che)", "condizione (che)", "scopo (che)", "voglia (che)"]
+    exceptions:
+      - "«sperare» ammette anche il futuro indicativo per eventi futuri («spero che verrà»)."
+      - "«decidere» col valore di «concludere» regge l'indicativo («Decise che aveva ragione lei»)."
+      - "«chiedere se», «domandare se» introducono un'interrogativa indiretta: vedi CONG-07."
+    examples:
+      incorrect:
+        - {text: "Voglio che vieni subito.", correction: "Voglio che venga subito."}
+        - {text: "Ha chiesto che lo chiamavano.", correction: "Ha chiesto che lo chiamassero."}
+        - {text: "Il medico fece sì che il paziente poteva riposare.", correction: "Il medico fece sì che il paziente potesse riposare."}
+      false_positives:
+        - "Spero che domani verrà."
+    source: "DVP (verbi e nomi di volontà; «fare sì che»; «decidere»)"
+
+  - id: CONG-04
+    area: congiuntivo
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Verbi, nomi ed espressioni di opinione e apparenza
+    rule: >
+      Le completive con «che» rette dai verbi, nomi ed espressioni elencati vogliono, nello scritto sorvegliato, il
+      congiuntivo. L'indicativo è diffuso nell'uso medio, specie con soggetto «tu».
+    lexicon: [credere, pensare, ritenere, supporre, "immaginare (= supporre)", presumere, giudicare, prevedere,
+              sospettare, dubitare, negare, "sembrare (che)", "parere (che)", "apparire (che)", "può darsi (che)",
+              "convinzione (che)", "idea (che)", "impressione (che)", "ipotesi (che)", "opinione (che)",
+              "sospetto (che)", "dubbio (che)"]
+    exceptions:
+      - "Il futuro indicativo è ammesso per eventi posteriori («credo che pioverà»); dopo un tempo passato, il condizionale passato («pensavo che sarebbe arrivato»)."
+      - "Dopo «sembra che», il futuro è normale nello stile informale."
+      - "«mi sa che» regge normalmente l'indicativo."
+    examples:
+      incorrect:
+        - {text: "Credo che ha ragione.", correction: "Credo che abbia ragione."}
+        - {text: "Mi sembra che è tardi.", correction: "Mi sembra che sia tardi."}
+      false_positives:
+        - "Penso che domani pioverà."
+        - "Mi sa che ha ragione lui."
+    source: "DVP (opinione, apparenza; futuro e condizionale in luogo del congiuntivo; varianti colloquiali); SAB tratto 26; CRU («mi sa che»)"
+
+  - id: CONG-05
+    area: congiuntivo
+    level: error
+    enabled: true
+    scope: sentence
+    title: Espressioni di necessità, possibilità, opportunità, giudizio
+    rule: >
+      Le completive con «che» rette dai verbi e dalle espressioni impersonali elencati vogliono il congiuntivo.
+    lexicon: [bisogna, occorre, "basta (che)", conviene, importa, "serve (che)", vale la pena, è necessario,
+              è indispensabile, è essenziale, è doveroso, è importante, è opportuno, è meglio, è preferibile,
+              è possibile, è probabile, è giusto, è normale, è logico, è naturale, è strano, è inutile, è un peccato,
+              è ora, è tempo, non è che]
+    exceptions:
+      - "Le espressioni di certezza (è certo, è chiaro, è evidente, è vero che) vogliono l'indicativo, se non negate."
+      - "Dopo «è sicuro che» sono ammessi indicativo e congiuntivo."
+    examples:
+      incorrect:
+        - {text: "Bisogna che lo fai tu.", correction: "Bisogna che lo faccia tu."}
+        - {text: "È ora che te ne vai.", correction: "È ora che te ne vada."}
+      false_positives:
+        - "È chiaro che ha mentito."
+    source: "DVP (necessità e convenienza; espressioni impersonali; certezza)"
+
+  - id: CONG-06
+    area: congiuntivo
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Verbi, nomi e aggettivi di sentimento e attesa
+    rule: >
+      Le completive con «che» rette dai verbi, nomi ed espressioni elencati vogliono, nello scritto sorvegliato, il
+      congiuntivo.
+    lexicon: [temere, avere paura, dispiacere, rincrescere, piacere, stupirsi, meravigliarsi, rallegrarsi,
+              vergognarsi, illudersi, fingere, amare, "aspettare (che)", "attendere (che)", non vedere l'ora,
+              essere contento, essere felice, essere lieto, essere ansioso, essere impaziente,
+              "paura (che)", "timore (che)", "speranza (che)", "attesa (che)", "pericolo (che)"]
+    exceptions:
+      - "«temere» e «avere paura» ammettono il futuro («temo che mi tradirà»)."
+    examples:
+      incorrect:
+        - {text: "Sono contento che sei venuto.", correction: "Sono contento che tu sia venuto."}
+        - {text: "Aspetto che smette di piovere.", correction: "Aspetto che smetta di piovere."}
+      false_positives:
+        - "Temo che mi tradirà."
+    source: "DVP (sentimento; «temere» e «avere paura» col futuro)"
+
+  - id: CONG-07
+    area: congiuntivo
+    level: note
+    enabled: true
+    scope: sentence
+    title: Interrogative indirette
+    rule: >
+      Nelle interrogative indirette il congiuntivo è preferito nello scritto sorvegliato; l'indicativo è normale nel
+      registro medio.
+    exceptions:
+      - "Il condizionale è ammesso quando esprime eventualità («non so se verrebbe»)."
+    examples:
+      incorrect:
+        - {text: "Non so chi è.", correction: "Non so chi sia."}
+      false_positives:
+        - "Non so se verrebbe, anche se lo invitassi."
+    source: "DVP (interrogative indirette)"
+
+  - id: CONG-08
+    area: congiuntivo
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Relative con valore finale o ipotetico, comparative
+    rule: >
+      Le relative che non descrivono un referente reale e determinato, ma esprimono uno scopo, una conseguenza o una
+      condizione («cerco qualcuno che sappia…»), e le comparative introdotte da «più/meno… di quanto» o «di quello
+      che» vogliono, nello scritto sorvegliato, il congiuntivo.
+    exceptions:
+      - "Se il referente è determinato ed esiste, la relativa va all'indicativo: «Cerco un gatto che ha il pelo grigio» (quel gatto) e «… che abbia il pelo grigio» (uno qualsiasi) hanno significati diversi. Segnalare solo quando il contesto rende chiaro il valore non determinato."
+    examples:
+      incorrect:
+        - {text: "È più tardi di quanto pensavo.", correction: "È più tardi di quanto pensassi."}
+        - {text: "Cerchiamo un interprete qualsiasi che parla cinese.", correction: "Cerchiamo un interprete qualsiasi che parli cinese."}
+      false_positives:
+        - "Ho trovato un interprete che parla cinese."
+    source: "DVP (relative con valore finale, consecutivo, ipotetico; comparative «più… di quanto»)"
+
+  - id: CONG-09
+    area: congiuntivo
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Causale negata con «non perché»
+    rule: >
+      La causale introdotta da «non perché», che nega una causa possibile, vuole il congiuntivo.
+    examples:
+      incorrect:
+        - {text: "Lo faccio non perché mi piace, ma perché devo.", correction: "Lo faccio non perché mi piaccia, ma perché devo."}
+    source: "DVP (causali con «non perché»)"
+
+  - id: CONG-10
+    area: congiuntivo
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Completiva anteposta alla reggente
+    rule: >
+      Una completiva introdotta da «che» posta prima della frase reggente vuole il congiuntivo, qualunque sia il
+      verbo reggente.
+    examples:
+      incorrect:
+        - {text: "Che è partito lo sanno tutti.", correction: "Che sia partito lo sanno tutti."}
+      correct:
+        - "Tutti sanno che è partito."
+    source: "DVP (completiva che precede la reggente)"
+
+  - id: CONG-11
+    area: congiuntivo
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Congiuntivo dopo espressioni di certezza (ipercorrettismo)
+    rule: >
+      Le completive con «che» rette da verbi, nomi e aggettivi di certezza, percezione o dichiarazione, non negati,
+      vogliono l'indicativo. Il congiuntivo in questi casi è un ipercorrettismo.
+    lexicon: [sapere, accorgersi, affermare, confermare, constatare, dichiarare, dimostrare, dire, giurare, notare,
+              promettere, ricordare, rispondere, scoprire, scrivere, sostenere, spiegare, vedere, sentire,
+              "certezza (che)", "conferma (che)", "dimostrazione (che)", "è certo", "è chiaro", "è evidente",
+              "essere consapevole"]
+    exceptions:
+      - "Negati o in domanda, questi verbi e aggettivi reggono il congiuntivo («Non so se sia vero», «Non è certo che venga»)."
+      - "«dire», «scrivere» col valore di «ordinare» reggono il congiuntivo («Gli ho detto che venisse subito»)."
+      - "Dopo «essere sicuro» sono ammessi entrambi i modi."
+    examples:
+      incorrect:
+        - {text: "So che tu sia stanco.", correction: "So che sei stanco."}
+        - {text: "Si accorse che fosse tardi.", correction: "Si accorse che era tardi."}
+      false_positives:
+        - "Non so se sia vero."
+        - "Gli scrissi che venisse subito."
+    source: "DVP (certezza: indicativo; negazione; «sicuro»)"
+
+  # ---------------------------------------------------------------- PERIODO IPOTETICO
+
+  - id: IPOT-01
+    area: ipotetico
+    level: error
+    enabled: true
+    scope: sentence
+    title: Condizionale dopo «se» ipotetico
+    rule: >
+      Nella protasi del periodo ipotetico (la frase introdotta da «se») non si usa il condizionale.
+    exceptions:
+      - "«se» che introduce un'interrogativa indiretta ammette il condizionale («mi chiedo se verrebbe»)."
+    examples:
+      incorrect:
+        - {text: "Se avrei tempo, verrei.", correction: "Se avessi tempo, verrei."}
+        - {text: "Se sarebbe venuto, l'avremmo visto.", correction: "Se fosse venuto, l'avremmo visto."}
+      false_positives:
+        - "Mi chiedo se accetterebbe."
+    source: "(da verificare: grammatiche di riferimento)"
+
+  - id: IPOT-02
+    area: ipotetico
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Imperfetto indicativo nel periodo ipotetico dell'irrealtà
+    rule: >
+      Nel periodo ipotetico dell'irrealtà nel passato lo scritto sorvegliato usa «se» + congiuntivo trapassato e
+      condizionale passato. Il doppio imperfetto indicativo è tipico del neostandard e del parlato.
+    examples:
+      incorrect:
+        - {text: "Se lo sapevo, venivo.", correction: "Se l'avessi saputo, sarei venuto."}
+    source: "BER (imperfetto per l'irrealtà ipotetica)"
+
+  - id: IPOT-03
+    area: ipotetico
+    level: error
+    enabled: true
+    scope: sentence
+    title: Apodosi non coerente con la protasi al congiuntivo
+    rule: >
+      Quando la protasi ha il congiuntivo imperfetto o trapassato (possibilità o irrealtà), l'apodosi va al
+      condizionale, non all'indicativo presente o futuro.
+    exceptions:
+      - "Sono ammesse combinazioni miste tra passato e presente («Se avessi studiato, ora saresti promosso»)."
+      - "Il periodo ipotetico della realtà usa l'indicativo in entrambe le frasi («Se piove, resto a casa»)."
+      - "Il doppio imperfetto indicativo è trattato da IPOT-02."
+    examples:
+      incorrect:
+        - {text: "Se avessi tempo, verrò.", correction: "Se avessi tempo, verrei."}
+        - {text: "Se fossi in te, accetto.", correction: "Se fossi in te, accetterei."}
+      false_positives:
+        - "Se avessi studiato, ora saresti promosso."
+        - "Se piove, resto a casa."
+    source: "Italiano LinguaDue 2025 (nell'italiano standard il periodo ipotetico combina congiuntivo e condizionale); (da verificare: grammatiche di riferimento)"
+
+  # ---------------------------------------------------------------- CONSECUTIO
+
+  - id: CONS-01
+    area: consecutio
+    level: error
+    enabled: true
+    scope: sentence
+    title: Concordanza dei tempi al congiuntivo
+    rule: >
+      Se la reggente è a un tempo passato o al condizionale, il congiuntivo della dipendente va all'imperfetto
+      (contemporaneità o posteriorità) o al trapassato (anteriorità).
+    exceptions:
+      - "Fatti ancora validi nel presente possono restare al presente (soprattutto all'indicativo: «Galileo dimostrò che la Terra gira»)."
+    examples:
+      incorrect:
+        - {text: "Pensavo che sia tardi.", correction: "Pensavo che fosse tardi."}
+        - {text: "Vorrei che tu venga.", correction: "Vorrei che tu venissi."}
+    source: "(da verificare: grammatiche di riferimento)"
+
+  - id: CONS-02
+    area: consecutio
+    level: error
+    enabled: true
+    scope: sentence
+    title: Futuro nel passato
+    rule: >
+      Un evento posteriore rispetto a una reggente al passato si esprime col condizionale passato, non col
+      condizionale presente.
+    exceptions:
+      - "Se l'evento è futuro anche rispetto al momento in cui si scrive, con reggente al passato prossimo è ammesso il futuro («ieri ha detto che verrà domani»)."
+      - "L'imperfetto in questa funzione è trattato da CONS-04."
+    examples:
+      incorrect:
+        - {text: "Disse che verrebbe il giorno dopo.", correction: "Disse che sarebbe venuto il giorno dopo."}
+      false_positives:
+        - "Ieri mi ha detto che verrà domani."
+    source: "DVP (condizionale passato dopo un tempo passato); (da verificare: grammatiche di riferimento)"
+
+  - id: CONS-03
+    area: consecutio
+    level: warning
+    enabled: true
+    scope: paragraph
+    title: Coerenza del tempo narrativo
+    rule: >
+      In un paragrafo narrativo il tempo di base (passato remoto/imperfetto oppure presente) non cambia senza
+      motivo. Segnalare i passaggi non motivati.
+    exceptions:
+      - "Dialoghi e citazioni."
+      - "Discorso indiretto libero."
+      - "Commenti dell'autore e verità generali al presente."
+      - "Flashback o salti temporali segnalati."
+    examples:
+      incorrect:
+        - {text: "Entrò nella stanza e si guardò intorno. Poi apre la finestra.", correction: "Poi aprì la finestra."}
+    source: "(da verificare)"
+
+  - id: CONS-04
+    area: consecutio
+    level: note
+    enabled: true
+    scope: sentence
+    title: Imperfetto per il futuro nel passato
+    rule: >
+      L'imperfetto usato al posto del condizionale passato per un evento posteriore a una reggente al passato
+      («mi disse che veniva il giorno dopo») è del parlato e dello scritto informale.
+    examples:
+      incorrect:
+        - {text: "Mi disse che veniva il giorno dopo.", correction: "Mi disse che sarebbe venuto il giorno dopo."}
+    source: "(da verificare; rientra nell'estensione dell'imperfetto descritta in BER)"
+
+  # ---------------------------------------------------------------- ACCORDO
+
+  - id: ACC-01
+    area: accordo
+    level: error
+    enabled: true
+    scope: sentence
+    title: Accordo soggetto-verbo
+    rule: >
+      Il verbo concorda in numero e persona col soggetto, anche se il soggetto è posposto o separato dal verbo da
+      incisi. Soggetti coordinati con «e» vogliono il plurale.
+    exceptions:
+      - "Soggetti coordinati con «o» / «né» ammettono singolare o plurale."
+      - "Collettivi e quantità: vedi ACC-02."
+    examples:
+      incorrect:
+        - {text: "Mi piace molto le tue poesie.", correction: "Mi piacciono molto le tue poesie."}
+        - {text: "È arrivato i pacchi.", correction: "Sono arrivati i pacchi."}
+    source: "(da verificare: grammatiche di riferimento)"
+
+  - id: ACC-02
+    area: accordo
+    level: note
+    enabled: true
+    scope: sentence
+    title: Concordanza a senso con collettivi e quantità
+    rule: >
+      Con nomi collettivi o espressioni di quantità seguiti da un complemento plurale («la maggior parte degli…»,
+      «una decina di…») sono ammessi singolare e plurale. Segnalare solo l'incoerenza nello stesso periodo.
+    examples:
+      incorrect:
+        - {text: "La maggior parte degli invitati è arrivata e si sono seduti.", correction: "La maggior parte degli invitati è arrivata e si è seduta."}
+      false_positives:
+        - "La maggior parte degli studenti sono d'accordo."
+        - "Una decina di manifestanti hanno occupato la piazza."
+    source: "SAB tratto 27"
+
+  - id: ACC-03
+    area: accordo
+    level: error
+    enabled: true
+    scope: sentence
+    title: Participio passato con pronome oggetto atono lo, la, li, le
+    rule: >
+      Con l'ausiliare «avere», il participio passato concorda col pronome oggetto atono di terza persona che lo
+      precede (lo, la, li, le).
+    exceptions:
+      - "Con il relativo «che» oggetto l'accordo è facoltativo, e il participio invariato è più comune («i libri che mi hai prestato»)."
+      - "Con gli altri pronomi atoni (mi, ti, ci, vi) l'accordo è facoltativo."
+      - "Con «ne» partitivo: vedi ACC-08."
+    examples:
+      incorrect:
+        - {text: "Le ho visto ieri.", correction: "Le ho viste ieri."}
+        - {text: "La lettera? L'ho spedito.", correction: "La lettera? L'ho spedita."}
+      false_positives:
+        - "Ho letto i libri che mi hai prestato."
+        - "Maria ha comprato una moto nuova."
+    source: "TRI-V n. 4; SAB tratto 28"
+
+  - id: ACC-04
+    area: accordo
+    level: error
+    enabled: true
+    scope: sentence
+    title: «Si» passivante
+    rule: >
+      Con il «si» passivante il verbo concorda con il soggetto grammaticale, cioè con ciò che si vende, si cerca,
+      si dice: plurale se è plurale.
+    exceptions:
+      - "Con il «si» impersonale di un verbo senza oggetto il verbo resta al singolare («si parte domani»)."
+    examples:
+      incorrect:
+        - {text: "Si vende appartamenti.", correction: "Si vendono appartamenti."}
+        - {text: "In quel negozio si trova tutte le spezie.", correction: "In quel negozio si trovano tutte le spezie."}
+      false_positives:
+        - "Si parte all'alba."
+    source: "(da verificare: grammatiche di riferimento)"
+
+  - id: ACC-05
+    area: accordo
+    level: error
+    enabled: true
+    scope: sentence
+    title: Participio con l'ausiliare «essere»
+    rule: >
+      Con l'ausiliare «essere» il participio passato concorda in genere e numero con il soggetto.
+    exceptions:
+      - "Quando «essere» è seguito da un nome, il participio può concordare sia con il soggetto sia con il nome che segue («Il premio è stato una sorpresa» / «è stata una sorpresa»)."
+    examples:
+      incorrect:
+        - {text: "Maria è arrivato tardi.", correction: "Maria è arrivata tardi."}
+        - {text: "Le ragazze si sono seduti.", correction: "Le ragazze si sono sedute."}
+    source: "TRI-V (accordo del participio con «essere» seguito da un nome)"
+
+  - id: ACC-06
+    area: accordo
+    level: error
+    enabled: true
+    scope: sentence
+    title: Aggettivo o participio riferito a nomi di genere diverso
+    rule: >
+      Un aggettivo o participio predicativo riferito a più nomi di genere diverso va al maschile plurale.
+    exceptions:
+      - "Un aggettivo attributivo posto prima di più nomi può concordare con il più vicino («con grande pazienza e coraggio»)."
+    examples:
+      incorrect:
+        - {text: "Marco e Lucia erano stanche.", correction: "Marco e Lucia erano stanchi."}
+    source: "(da verificare: grammatiche di riferimento)"
+
+  - id: ACC-07
+    area: accordo
+    level: error
+    enabled: true
+    scope: sentence
+    title: «Ogni», «qualche», «ciascuno», «ognuno» col singolare
+    rule: >
+      «ogni» e «qualche» si uniscono a un nome singolare; «ognuno» e «ciascuno» soggetto vogliono il verbo al
+      singolare.
+    examples:
+      incorrect:
+        - {text: "Ci vediamo tra qualche giorni.", correction: "Ci vediamo tra qualche giorno."}
+        - {text: "Ognuno dei ragazzi hanno portato un dolce.", correction: "Ognuno dei ragazzi ha portato un dolce."}
+    source: "(da verificare: grammatiche di riferimento)"
+
+  - id: ACC-08
+    area: accordo
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Participio passato con «ne» partitivo
+    rule: >
+      Con l'ausiliare «avere», il participio passato concorda di norma con il «ne» partitivo che lo precede, cioè
+      con il genere e il numero di ciò a cui «ne» si riferisce.
+    examples:
+      incorrect:
+        - {text: "Di mele ne ho mangiato tre.", correction: "Di mele ne ho mangiate tre."}
+    source: "TRI-V n. 4 (accordo con lo, la, li, le, ne)"
+
+  - id: ACC-09
+    area: accordo
+    level: error
+    enabled: true
+    scope: sentence
+    title: «Entrambi» con l'articolo
+    rule: >
+      «entrambi», «entrambe» seguiti da un nome vogliono l'articolo determinativo.
+    examples:
+      incorrect:
+        - {text: "Entrambi fratelli erano partiti.", correction: "Entrambi i fratelli erano partiti."}
+    source: "(da verificare: grammatiche di riferimento)"
+
+  # ---------------------------------------------------------------- PRONOMI
+
+  - id: PRON-01
+    area: pronomi
+    level: warning
+    enabled: true
+    scope: paragraph
+    title: «gli» riferito a un femminile singolare
+    rule: >
+      Nello scritto sorvegliato il pronome dativo femminile singolare è «le». «gli» riferito a una donna è diffuso
+      nell'uso medio. Serve il contesto per identificare l'antecedente.
+    exceptions:
+      - "Se una correzione di SUB-01 elimina già il pronome di ripresa, non segnalare anche questa regola."
+    examples:
+      incorrect:
+        - {text: "Ho incontrato Maria e gli ho detto tutto.", correction: "Ho incontrato Maria e le ho detto tutto."}
+    source: "SAB tratto 11; BER (gli unico dativo di terza persona)"
+
+  - id: PRON-02
+    area: pronomi
+    level: note
+    enabled: true
+    scope: paragraph
+    title: «gli» per «a loro»
+    rule: >
+      «gli» con valore di «a loro» è accettato nell'uso medio. Nello scritto sorvegliato si può usare «loro»
+      posposto al verbo.
+    examples:
+      incorrect:
+        - {text: "Ho visto i ragazzi e gli ho spiegato il problema.", correction: "Ho visto i ragazzi e ho spiegato loro il problema."}
+    source: "SAB tratto 11; BER"
+
+  - id: PRON-03
+    area: pronomi
+    level: note
+    enabled: false
+    scope: sentence
+    title: «lui», «lei», «loro» come soggetto
+    rule: >
+      «lui», «lei», «loro» soggetto al posto di «egli», «ella», «essi» sono normali nell'italiano contemporaneo.
+      Regola disattivata di default: attivarla solo per testi in registro molto formale.
+    examples:
+      incorrect:
+        - {text: "Lui disse che non sapeva nulla.", correction: "Egli disse che non sapeva nulla."}
+    source: "SAB tratto 12; BER"
+
+  - id: PRON-04
+    area: pronomi
+    level: warning
+    enabled: true
+    scope: sentence
+    title: «ne» pleonastico nelle relative
+    rule: >
+      In una relativa introdotta da «di cui», «del quale» e simili, il «ne» che ripete lo stesso complemento è
+      superfluo.
+    exceptions:
+      - "Il «ne» che riprende un elemento dislocato a sinistra («Di questo ne parliamo domani») è trattato da SUB-05."
+    examples:
+      incorrect:
+        - {text: "È una questione della quale ne parleremo domani.", correction: "È una questione della quale parleremo domani."}
+    source: "BER («ne» anaforico ridondante)"
+
+  - id: PRON-05
+    area: pronomi
+    level: note
+    enabled: true
+    scope: sentence
+    title: «a me mi», «a te ti» e simili
+    rule: >
+      Il pronome tonico anteposto ripreso dall'atono («a me mi piace») è un pleonasmo enfatico, non un errore;
+      nello scritto formale si usa una sola forma.
+    examples:
+      incorrect:
+        - {text: "A me mi sembra giusto.", correction: "A me sembra giusto."}
+    source: "CRU (G. Nencioni, La Crusca per voi n. 1, 1990: il costrutto non è un errore)"
+
+  - id: PRON-06
+    area: pronomi
+    level: note
+    enabled: true
+    scope: sentence
+    title: «lui», «lei» riferiti a cose
+    rule: >
+      «lui» e «lei» si riferiscono di norma a persone; riferiti a cose o concetti («è un problema anche lui») sono
+      d'uso familiare.
+    examples:
+      incorrect:
+        - {text: "Questo è un grosso problema anche lui.", correction: "Anche questo è un grosso problema."}
+    source: "BER (lui/lei per referenti inanimati)"
+
+  - id: PRON-07
+    area: pronomi
+    level: warning
+    enabled: true
+    scope: sentence
+    title: «te» come soggetto
+    rule: >
+      Il pronome soggetto di seconda persona singolare è «tu». «te» come soggetto è regionale.
+    exceptions:
+      - "Nei paragoni e nelle esclamazioni «te» è corretto («come te», «più di te», «povero te», «beato te»)."
+    examples:
+      incorrect:
+        - {text: "Te sei sempre in ritardo.", correction: "Tu sei sempre in ritardo."}
+      false_positives:
+        - "Nessuno è testardo come te."
+    source: "(da verificare: grammatiche di riferimento)"
+
+  - id: PRON-08
+    area: pronomi
+    level: note
+    enabled: true
+    scope: sentence
+    title: «ci» attualizzante con «avere»
+    rule: >
+      «ci» unito ad «avere» nel senso di possesso («ci ho un gatto») è del parlato. «ce l'ho» è normale.
+    examples:
+      incorrect:
+        - {text: "Ci ho un gatto nero.", correction: "Ho un gatto nero."}
+      false_positives:
+        - "Hai l'ombrello? Sì, ce l'ho."
+    source: "BER (ci fisso con avere); SAB tratto 16"
+
+  - id: PRON-09
+    area: pronomi
+    level: note
+    enabled: true
+    scope: sentence
+    title: Forme aferetiche «'sto», «'sta»
+    rule: >
+      «'sto», «'sta» per «questo», «questa» sono del parlato.
+    examples:
+      incorrect:
+        - {text: "Ancora 'sta storia?", correction: "Ancora questa storia?"}
+    source: "SAB tratto 9"
+
+  # ---------------------------------------------------------------- SUBORDINATE E COSTRUTTI
+
+  - id: SUB-01
+    area: subordinate
+    level: error
+    enabled: true
+    scope: sentence
+    title: Relative con funzione obliqua
+    rule: >
+      Quando il pronome relativo ha una funzione diversa da soggetto e oggetto diretto, si usa preposizione + «cui»
+      o «il quale». «che» con un pronome di ripresa («che gli», «che ci», «che ne») è substandard.
+    exceptions:
+      - "«che» con valore temporale dopo nomi di tempo («il giorno che ci siamo conosciuti») è ammesso: vedi SUB-03."
+    examples:
+      incorrect:
+        - {text: "È la persona che gli ho parlato.", correction: "È la persona a cui ho parlato."}
+        - {text: "Il libro che ti ho parlato.", correction: "Il libro di cui ti ho parlato."}
+      false_positives:
+        - "L'anno che sono nato nevicava."
+    source: "SAB tratto 20 (che polivalente); (da verificare: grammatiche di riferimento)"
+
+  - id: SUB-02
+    area: subordinate
+    level: error
+    enabled: true
+    scope: sentence
+    title: Soggetto del gerundio
+    rule: >
+      Il soggetto sottinteso del gerundio deve coincidere con quello della reggente. Il gerundio non si usa dopo
+      una reggente passiva con soggetto diverso.
+    exceptions:
+      - "Gerundio con soggetto proprio espresso («Permettendolo il tempo, partiremo»)."
+      - "Frasi generiche o impersonali («Sbagliando s'impara»)."
+      - "Il participio passato è trattato da SUB-09."
+    examples:
+      incorrect:
+        - {text: "Uscendo di casa, mi è caduto addosso un vaso.", correction: "Mentre uscivo di casa, mi è caduto addosso un vaso."}
+    source: "TRI-V n. 2"
+
+  - id: SUB-09
+    area: subordinate
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Soggetto del participio congiunto
+    rule: >
+      Il participio passato usato da solo in apertura di frase o di inciso (participio congiunto: «Arrivato a casa,
+      …») si riferisce al soggetto della reggente e concorda con esso. Se si riferisce a un'altra persona, o a un
+      gruppo più ampio del soggetto della reggente, la frase è ambigua o scorretta. La correzione trasforma il
+      participio in una subordinata esplicita e non cambia il soggetto né i ruoli della reggente.
+    exceptions:
+      - "Participio assoluto con un soggetto proprio espresso («Finita la cena, uscimmo»; «Partiti gli ospiti, la casa tornò silenziosa»)."
+      - "Participio posto accanto al nome a cui si riferisce («Marco, arrivato in anticipo, propose…»)."
+    examples:
+      incorrect:
+        - {text: "Arrivati alla stazione, Marco propose a Lucia un caffè.", correction: "Quando furono arrivati alla stazione, Marco propose a Lucia un caffè."}
+        - {text: "Uscita dal cinema, il vento le scompigliò i capelli.", correction: "Quando fu uscita dal cinema, il vento le scompigliò i capelli."}
+      false_positives:
+        - "Finita la cena, uscimmo in giardino."
+        - "Arrivato alla stazione, Marco propose a Lucia un caffè."
+    source: "(da verificare: grammatiche di riferimento; stesso principio del gerundio, TRI-V n. 2)"
+
+  - id: SUB-03
+    area: subordinate
+    level: note
+    enabled: true
+    scope: sentence
+    title: «che» polivalente
+    rule: >
+      «che» con valore causale, finale o temporale generico («vieni che ti spiego», «aspetta che arrivo») è del
+      parlato. Nello scritto sorvegliato si usa la congiunzione specifica.
+    exceptions:
+      - "«che» temporale dopo un nome di tempo («la sera che ti ho incontrato») è accettato."
+      - "La frase scissa («è qui che ti voglio») è trattata da SUB-06."
+    examples:
+      incorrect:
+        - {text: "Vieni qui che ti spiego.", correction: "Vieni qui, così ti spiego."}
+      false_positives:
+        - "La sera che ti ho incontrato pioveva."
+    source: "SAB tratto 20"
+
+  - id: SUB-04
+    area: subordinate
+    level: note
+    enabled: true
+    scope: sentence
+    title: Tema sospeso
+    rule: >
+      Il tema sospeso (un elemento iniziale non legato sintatticamente al resto, ripreso da un pronome: «Giorgio,
+      gli hanno rubato la macchina») è del parlato.
+    exceptions:
+      - "Dialoghi e discorso diretto."
+    examples:
+      incorrect:
+        - {text: "Giorgio, gli hanno rubato la macchina.", correction: "A Giorgio hanno rubato la macchina."}
+    source: "SAB tratto 17"
+
+  - id: SUB-05
+    area: subordinate
+    level: note
+    enabled: false
+    scope: sentence
+    title: Dislocazioni a sinistra e a destra
+    rule: >
+      La dislocazione di un complemento con ripresa pronominale («i giornali li leggo», «li leggo, i giornali»,
+      «di questo ne parliamo domani») è tipica del neostandard.
+    examples:
+      incorrect:
+        - {text: "I giornali li leggo la sera.", correction: "Leggo i giornali la sera."}
+    source: "SAB tratto 17; BER"
+
+  - id: SUB-06
+    area: subordinate
+    level: note
+    enabled: false
+    scope: sentence
+    title: Frase scissa
+    rule: >
+      La frase scissa («è Gianni che ha rubato la marmellata») è tipica del neostandard.
+    examples:
+      incorrect:
+        - {text: "È Gianni che ha rubato la marmellata.", correction: "Gianni ha rubato la marmellata."}
+    source: "SAB tratto 17; BER"
+
+  - id: SUB-07
+    area: subordinate
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Soggetto dell'infinito nelle subordinate implicite
+    rule: >
+      Il soggetto sottinteso di una subordinata implicita all'infinito («dopo aver…», «prima di…», «per…») deve
+      coincidere con quello della reggente; altrimenti la frase è ambigua o scorretta.
+    exceptions:
+      - "Con verbi come dire, chiedere, ordinare, permettere, convincere, pregare il soggetto dell'infinito è il destinatario («Gli ho chiesto di venire»)."
+      - "Infiniti con valore generico o impersonale («È bello viaggiare»)."
+    examples:
+      incorrect:
+        - {text: "Dopo aver cenato, il cameriere ci portò il conto.", correction: "Dopo che avemmo cenato, il cameriere ci portò il conto."}
+      false_positives:
+        - "Gli ho chiesto di venire presto."
+    source: "(da verificare: grammatiche di riferimento)"
+
+  - id: SUB-08
+    area: subordinate
+    level: note
+    enabled: false
+    scope: sentence
+    title: «cosa» per «che cosa», «che» per «quale»
+    rule: >
+      Nelle interrogative, «cosa» per «che cosa» e «che» per «quale» («che strada fai?») sono del neostandard.
+    examples:
+      incorrect:
+        - {text: "Cosa hai visto?", correction: "Che cosa hai visto?"}
+    source: "SAB tratti 21, 22"
+
+  # ---------------------------------------------------------------- PREPOSIZIONI
+
+  - id: PREP-01
+    area: preposizioni
+    level: error
+    enabled: true
+    scope: sentence
+    title: Reggenze di verbi e aggettivi
+    rule: >
+      Le parole elencate reggono la preposizione indicata. Tabella da ampliare voce per voce.
+    lexicon:
+      - {word: accorgersi, preposition: di}
+      - {word: rendersi conto, preposition: di}
+      - {word: fidarsi, preposition: di}
+      - {word: approfittare, preposition: di}
+      - {word: riuscire, preposition: a}
+      - {word: abituarsi, preposition: a}
+      - {word: costringere, preposition: a}
+      - {word: obbligare, preposition: a}
+      - {word: dipendere, preposition: da}
+      - {word: differire, preposition: da}
+      - {word: inerente, preposition: a}
+    examples:
+      incorrect:
+        - {text: "Non mi fido in lui.", correction: "Non mi fido di lui."}
+        - {text: "Dipende di te.", correction: "Dipende da te."}
+        - {text: "Mi sono abituato di alzarmi presto.", correction: "Mi sono abituato ad alzarmi presto."}
+        - {text: "Le indagini inerenti il delitto.", correction: "Le indagini inerenti al delitto."}
+    source: "TRI-P n. 21 («inerente a»); dizionario Sabatini Coletti per le altre voci (da verificare voce per voce)"
+
+  - id: PREP-02
+    area: preposizioni
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Complemento oggetto con «a»
+    rule: >
+      Il complemento oggetto non vuole preposizione («ho chiamato Mario»). L'oggetto preceduto da «a» è tipico
+      dell'italiano centro-meridionale. Analogamente, nei rapporti di parentela si usa «di», non «a» («figlio di»).
+    exceptions:
+      - "Un pronome tonico enfatico in apertura di frase è normale («A me la cosa diverte molto»)."
+    examples:
+      incorrect:
+        - {text: "Ho chiamato a Mario.", correction: "Ho chiamato Mario."}
+        - {text: "Carlo è figlio a Maria.", correction: "Carlo è figlio di Maria."}
+      false_positives:
+        - "A me la cosa diverte molto."
+    source: "TRI-P nn. 14, 15"
+
+  - id: PREP-03
+    area: preposizioni
+    level: warning
+    enabled: true
+    scope: sentence
+    title: «A» e «in» con i nomi di luogo
+    rule: >
+      Con le città, i paesi e le piccole isole si usa «a»; con continenti, stati, regioni e grandi isole «in»; con
+      vie e piazze «in». «a via Roma» è centro-meridionale, «in Milano» è burocratico o arcaico.
+    exceptions:
+      - "Cuba vuole «a»; i nomi plurali vogliono la preposizione articolata («negli Stati Uniti»); il Lazio vuole «nel»."
+      - "Con un nome di luogo accompagnato da un aggettivo si usa la preposizione articolata («nella Toscana occidentale»)."
+    examples:
+      incorrect:
+        - {text: "Abito a via Roma.", correction: "Abito in via Roma."}
+        - {text: "Vivo in Milano da dieci anni.", correction: "Vivo a Milano da dieci anni."}
+      false_positives:
+        - "Ho passato l'estate a Cuba."
+    source: "TRI-P nn. 8, 9"
+
+  - id: PREP-04
+    area: preposizioni
+    level: error
+    enabled: true
+    scope: sentence
+    title: «di» tra preposizione e pronome personale
+    rule: >
+      Davanti a un pronome personale, «su», «contro», «dentro», «dietro», «dopo», «presso», «sopra», «sotto» e
+      «verso» vogliono «di» («contro di te», «dopo di lui»).
+    exceptions:
+      - "«senza» e «tra/fra» ammettono entrambe le forme («senza te» / «senza di te»)."
+    examples:
+      incorrect:
+        - {text: "Non ho nulla contro te.", correction: "Non ho nulla contro di te."}
+        - {text: "Sono arrivati dopo lui.", correction: "Sono arrivati dopo di lui."}
+      false_positives:
+        - "Senza te non vado."
+    source: "TRI-P n. 20"
+
+  - id: PREP-05
+    area: preposizioni
+    level: error
+    enabled: true
+    scope: sentence
+    title: Preposizione superflua dopo un'altra preposizione
+    rule: >
+      «attraverso», «dopo», «durante», «eccetto», «entro», «lungo», «malgrado», «nonostante», «mediante»,
+      «tramite», «presso», «secondo», «senza», «contro» davanti a un nome non vogliono un'altra preposizione.
+    exceptions:
+      - "Davanti a un pronome personale vale PREP-04."
+      - "«dentro», «dietro», «sopra», «sotto», «fuori» ammettono entrambe le forme («sotto il letto» / «sotto al letto»)."
+    examples:
+      incorrect:
+        - {text: "Ho battuto la testa contro al muro.", correction: "Ho battuto la testa contro il muro."}
+        - {text: "Si addormentò durante al viaggio.", correction: "Si addormentò durante il viaggio."}
+      false_positives:
+        - "Le pantofole sono sotto al letto."
+    source: "TRI-P nn. 17, 19"
+
+  - id: PREP-06
+    area: preposizioni
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Preposizione mancante nelle locuzioni
+    rule: >
+      «davanti», «intorno», «vicino», «riguardo» vogliono «a»; «lontano» vuole «da»; «prima» vuole «di» davanti a
+      nomi e pronomi.
+    exceptions:
+      - "«prima» davanti a un nome di tempo senza articolo può essere avverbio («una settimana prima»)."
+    examples:
+      incorrect:
+        - {text: "Riguardo questa faccenda non so nulla.", correction: "Riguardo a questa faccenda non so nulla."}
+        - {text: "Abito vicino la stazione.", correction: "Abito vicino alla stazione."}
+    source: "TRI-P n. 18"
+
+  - id: PREP-07
+    area: preposizioni
+    level: note
+    enabled: true
+    scope: sentence
+    title: «da» o «a» con persone e professioni
+    rule: >
+      Per indicare il luogo presso una persona si usa «da» («vado dal medico»); «al medico» è meno raccomandato.
+    examples:
+      incorrect:
+        - {text: "Domani vado al medico.", correction: "Domani vado dal medico."}
+    source: "TRI-P n. 11"
+
+  # ---------------------------------------------------------------- VERBI
+
+  - id: VERB-01
+    area: verbi
+    level: error
+    enabled: true
+    scope: sentence
+    title: Forme verbali analogiche errate
+    rule: >
+      Le forme elencate sono errate: si usa la forma indicata.
+    lexicon:
+      - {wrong: vadi, right: vada}
+      - {wrong: vadino, right: vadano}
+      - {wrong: "facci (congiuntivo)", right: faccia}
+      - {wrong: faccino, right: facciano}
+      - {wrong: stassi, right: stessi}
+      - {wrong: stasse, right: stesse}
+      - {wrong: dassi, right: dessi}
+      - {wrong: dasse, right: desse}
+      - {wrong: chiudetti, right: chiusi}
+      - {wrong: chiudei, right: chiusi}
+      - {wrong: prendetti, right: presi}
+      - {wrong: redarre, right: redigere}
+      - {wrong: malediva, right: malediceva}
+      - {wrong: intervenì, right: intervenne}
+      - {wrong: intervenirono, right: intervennero}
+    exceptions:
+      - "«facci» imperativo con il pronome «ci» è corretto («facci vedere»)."
+    examples:
+      incorrect:
+        - {text: "Speriamo che vadi tutto bene.", correction: "Speriamo che vada tutto bene."}
+        - {text: "Se stassi meglio, verrei.", correction: "Se stessi meglio, verrei."}
+      false_positives:
+        - "Facci vedere le foto."
+    source: "TRI-V nn. 9-12, 14, 15"
+
+  - id: VERB-02
+    area: verbi
+    level: warning
+    enabled: true
+    scope: sentence
+    title: «stare» per «essere»
+    rule: >
+      «stare» al posto di «essere» con aggettivi di stato («sto nervoso», «sta stanco») è un uso meridionale, non
+      accettabile in contesti formali.
+    exceptions:
+      - "«stare» è corretto nel senso di «rimanere» («sto a letto tutto il giorno») e in espressioni come «stare in ansia», «stare bene»."
+    examples:
+      incorrect:
+        - {text: "Oggi sto nervoso.", correction: "Oggi sono nervoso."}
+      false_positives:
+        - "Oggi sto a letto."
+    source: "TRI-V n. 3"
+
+  - id: VERB-03
+    area: verbi
+    level: error
+    enabled: true
+    scope: sentence
+    title: Forme che cambiano secondo il significato
+    rule: >
+      Alcuni verbi hanno forme diverse secondo il significato: «succeduto» (subentrare) / «successo» (accadere);
+      «riflettuto» (pensare) / «riflesso» (rimandare un'immagine); «ripartisce» (dividere) / «riparte» (partire di
+      nuovo). «sposare» vuole l'oggetto; senza oggetto si usa «sposarsi».
+    examples:
+      incorrect:
+        - {text: "Al vecchio re è successo il figlio.", correction: "Al vecchio re è succeduto il figlio."}
+        - {text: "Ci ho riflesso a lungo.", correction: "Ci ho riflettuto a lungo."}
+        - {text: "Paolo ha sposato l'anno scorso.", correction: "Paolo si è sposato l'anno scorso."}
+    source: "TRI-V nn. 18, 19, 20, 22"
+
+  - id: VERB-04
+    area: verbi
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Ausiliare di «correre» con la meta
+    rule: >
+      «correre» intransitivo vuole «essere» quando è espressa la meta o la direzione; vuole «avere» quando indica
+      l'azione in sé.
+    examples:
+      incorrect:
+        - {text: "Ho corso a casa appena ho saputo.", correction: "Sono corso a casa appena ho saputo."}
+      false_positives:
+        - "Stamattina ho corso per un'ora."
+        - "Ieri ha piovuto tutto il giorno."
+        - "Non ho potuto andare."
+    source: "TRI-V nn. 5, 7, 8 (con «piovere» e con i verbi modali entrambi gli ausiliari sono ammessi)"
+
+  # ---------------------------------------------------------------- COMPARATIVI
+
+  - id: COMP-01
+    area: comparativi
+    level: error
+    enabled: true
+    scope: sentence
+    title: Comparativi e superlativi organici rafforzati
+    rule: >
+      «migliore», «peggiore», «maggiore», «minore», «superiore», «inferiore» sono già comparativi; «ottimo»,
+      «pessimo», «massimo», «minimo» già superlativi: non vogliono «più» né «molto», né il suffisso «-issimo».
+    exceptions:
+      - "«molto migliore», «molto peggiore» (rafforzativo del comparativo) sono corretti."
+      - "Comparativi regolari come «più nuovo», «più grande» sono corretti."
+    examples:
+      incorrect:
+        - {text: "Questa soluzione è più migliore.", correction: "Questa soluzione è migliore."}
+        - {text: "È stato un pranzo ottimissimo.", correction: "È stato un pranzo ottimo."}
+      false_positives:
+        - "Questa versione è molto migliore della prima."
+    source: "CRU (comparativi organici; «più nuovo»); (da verificare: grammatiche di riferimento per «molto migliore»)"
+
+  - id: COMP-02
+    area: comparativi
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Secondo termine di paragone con «che» o «di»
+    rule: >
+      Il secondo termine di paragone vuole «di» davanti a nomi e pronomi, ma «che» davanti a verbi, aggettivi,
+      avverbi e complementi con preposizione («più facile dire che fare», «più a Roma che a Milano»).
+    examples:
+      incorrect:
+        - {text: "È più facile dire di fare.", correction: "È più facile dire che fare."}
+        - {text: "Mi piace più leggere di scrivere.", correction: "Mi piace più leggere che scrivere."}
+    source: "(da verificare: grammatiche di riferimento)"
+
+  # ---------------------------------------------------------------- LESSICO
+
+  - id: LESS-01
+    area: lessico
+    level: warning
+    enabled: true
+    scope: sentence
+    title: «piuttosto che» con valore disgiuntivo
+    rule: >
+      «piuttosto che» ha valore comparativo o di preferenza («anziché»). L'uso col valore di «o, oppure» è
+      criticato perché introduce ambiguità.
+    examples:
+      incorrect:
+        - {text: "Puoi venire in treno piuttosto che in macchina piuttosto che in aereo.", correction: "Puoi venire in treno, in macchina o in aereo."}
+      correct:
+        - "Preferisco camminare piuttosto che prendere l'auto."
+    source: "CRU (M. Biffi, 2021: il valore disgiuntivo introduce ambiguità)"
+
+  - id: LESS-02
+    area: lessico
+    level: note
+    enabled: true
+    scope: sentence
+    title: «ma però»
+    rule: >
+      «ma però» è un pleonasmo enfatico, non un errore; nello scritto formale si usa una sola congiunzione.
+    examples:
+      incorrect:
+        - {text: "È tardi, ma però vengo lo stesso.", correction: "È tardi, però vengo lo stesso."}
+    source: "CRU (il pleonasmo non va ritenuto sempre un errore: La Crusca per voi n. 4, 1992)"
+
+  - id: LESS-03
+    area: lessico
+    level: note
+    enabled: false
+    scope: sentence
+    title: «affatto», «assolutamente» con valore negativo senza «non»
+    rule: >
+      «affatto» e «assolutamente» significano «del tutto»; usati da soli col valore di «per nulla» («Ti è piaciuto?
+      Affatto.») sono del parlato e possono essere ambigui.
+    examples:
+      incorrect:
+        - {text: "«Sei stanco?» «Affatto.»", correction: "«Sei stanco?» «Niente affatto.»"}
+    source: "SAB tratto 35; M. Trifone, L'italiano in testa. Parole, parole, parole (Mondadori Education 2025), voce «affatto»"
+
+  # ---------------------------------------------------------------- PUNTEGGIATURA
+
+  - id: PUNT-01
+    area: punteggiatura
+    level: error
+    enabled: true
+    scope: sentence
+    title: Virgola tra soggetto e verbo
+    rule: >
+      Una virgola singola non separa il soggetto dal suo verbo, nemmeno quando il soggetto è lungo o è un elenco.
+    exceptions:
+      - "La virgola che chiude un inciso, un'apposizione o una relativa appositiva aperti dopo il soggetto («Marco, che non sapeva niente, rise»): le virgole sono due."
+      - "Il soggetto dislocato a destra e ripreso o anticipato dal verbo («È partito ieri, Marco»)."
+      - "Il vocativo («Marco, vieni»): non è il soggetto."
+      - "La virgola tra le battute di un dialogo e la frase che le introduce («– Lo conosco di vista, – disse Renzo»)."
+    examples:
+      incorrect:
+        - {text: "Il gendarme, intimò allo sconosciuto di seguirlo.", correction: "Il gendarme intimò allo sconosciuto di seguirlo."}
+        - {text: "Chiunque viola gli obblighi previsti dal presente articolo, è soggetto alla sanzione.", correction: "Chiunque viola gli obblighi previsti dal presente articolo è soggetto alla sanzione."}
+      false_positives:
+        - "Il treno, come sempre, era in ritardo."
+        - "Mia sorella, la più giovane, vive a Torino."
+    source: >
+      FER (virgola tra soggetto e verbo generalmente sbagliata; esempio «Chiunque viola…»); PAS (esempio «Il
+      gendarme, intimò…» segnato come errato). LV osserva che la virgola dopo un soggetto che fa da Tema è
+      frequente negli scrittori e non va censurata indiscriminatamente: per questo la si segnala, e decide l'autore.
+
+  - id: PUNT-02
+    area: punteggiatura
+    level: error
+    enabled: true
+    scope: sentence
+    title: Virgola tra verbo e complemento oggetto o completiva
+    rule: >
+      Una virgola singola non separa il verbo dal complemento oggetto, dal nome o aggettivo del predicato nominale,
+      né dalla subordinata completiva che ne fa le veci (oggettiva, soggettiva, interrogativa indiretta). Lo stesso
+      vale per i due punti tra il verbo e il suo oggetto («Il file contiene: il testo…»).
+    exceptions:
+      - "Un inciso tra virgole inserito tra il verbo e l'oggetto («Ho detto, credo, la verità»): le virgole sono due."
+      - "L'oggetto dislocato e ripreso da un pronome («L'ho letto, il giornale»)."
+      - "I due punti che introducono il discorso diretto o una citazione dopo un verbo di dire."
+    examples:
+      incorrect:
+        - {text: "Ho comprato, un mazzo di fiori.", correction: "Ho comprato un mazzo di fiori."}
+        - {text: "Ho detto, che sei un bravo bambino.", correction: "Ho detto che sei un bravo bambino."}
+        - {text: "Vorrei sapere, chi ha avuto l'idea.", correction: "Vorrei sapere chi ha avuto l'idea."}
+      false_positives:
+        - "Disse, a bassa voce, che sarebbe tornato."
+    source: >
+      FER (virgola generalmente sbagliata tra i costituenti argomentali); PAS (completive senza virgola; due punti
+      tra verbo e oggetto segnati come errati); dispensa «Italiano: usi accademici», Università per Stranieri di
+      Siena 2024/25 (virgola prima di un'oggettiva:
+      https://online.unistrasi.it/docenti/Allegati/517_Italiano%20usi%20accademici_Lingua%20e%20cultura_2024_25_Ricotta.pdf)
+
+  - id: PUNT-03
+    area: punteggiatura
+    level: error
+    enabled: true
+    scope: sentence
+    title: Inciso aperto e non chiuso (o chiuso e non aperto)
+    rule: >
+      Un inciso (parentetica, apposizione, relativa appositiva, complemento o subordinata inseriti dentro la frase)
+      delimitato da virgole vuole la virgola sia prima sia dopo. Se ne manca una, l'inciso resta aperto e la
+      virgola rimasta separa il soggetto dal verbo o il verbo dal suo complemento.
+    exceptions:
+      - "L'inciso che chiude la frase: il punto sostituisce la seconda virgola."
+      - "L'inciso che apre la frase: la prima virgola non c'è."
+      - "Una delle due virgole sostituita da un segno più forte (lineetta, parentesi, punto e virgola) secondo la struttura del periodo."
+    examples:
+      incorrect:
+        - {text: "Quel locale, dicono è piuttosto malfamato.", correction: "Quel locale, dicono, è piuttosto malfamato."}
+        - {text: "Mio fratello che vive a Milano, verrà domani.", correction: "Mio fratello, che vive a Milano, verrà domani."}
+      correct:
+        - "Quel locale è piuttosto malfamato, dicono."
+    source: "PAS (incisi tra virgole prima e dopo); FER (virgole della discontinuità sintattica)"
+
+  - id: PUNT-04
+    area: punteggiatura
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Virgole della relativa incoerenti con il senso
+    rule: >
+      La relativa limitativa (restrittiva), che individua di quale elemento si parla, non vuole virgole; la relativa
+      appositiva (esplicativa), che aggiunge un'informazione su un elemento già identificato, va tra virgole.
+      Segnalare quando le virgole contraddicono il senso evidente: relativa senza virgole su un antecedente già
+      identificato (nome proprio, pronome personale, elemento unico) o relativa tra virgole che serve chiaramente
+      a distinguere un elemento da altri. Nella spiegazione indicare le due letture possibili; l'autore decide.
+    examples:
+      incorrect:
+        - {text: "Venezia che sorge sulla laguna è una città unica.", correction: "Venezia, che sorge sulla laguna, è una città unica."}
+      correct:
+        - "I ragazzi che non lo conoscevano sono stati scortesi."
+        - "I ragazzi, che non lo conoscevano, sono stati scortesi."
+    source: "FER (relative appositive e restrittive); PAS (determinative senza virgola, appositive con)"
+
+  - id: PUNT-05
+    area: punteggiatura
+    level: error
+    enabled: true
+    scope: sentence
+    title: Vocativo non separato
+    rule: >
+      Il vocativo (il nome o l'appellativo di chi viene chiamato o interpellato) è separato dal resto della frase
+      con la virgola; con due virgole se è in mezzo alla frase.
+    exceptions:
+      - "Il vocativo seguito da un punto esclamativo o interrogativo («Marco! Vieni qui»)."
+      - "Il nome che non è un vocativo ma il soggetto o un complemento («Marco vieni» è un vocativo; «Marco viene» no)."
+    examples:
+      incorrect:
+        - {text: "Vieni qui Marco.", correction: "Vieni qui, Marco."}
+        - {text: "Ti ho detto Marco che non posso.", correction: "Ti ho detto, Marco, che non posso."}
+      correct:
+        - "È ora di studiare, Francesca."
+    source: "FER (vocativi); PAS (vocativi separati)"
+
+  - id: PUNT-06
+    area: punteggiatura
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Apposizione non separata
+    rule: >
+      L'apposizione che aggiunge un'informazione accessoria su un nome già identificato («Cicerone, difensore di
+      Milone, …») va tra virgole.
+    exceptions:
+      - "L'apposizione che fa parte del nome o lo specifica strettamente («il fiume Po», «mio fratello Luca» se ho più fratelli, «il dottor Rossi», «la città di Roma»)."
+    examples:
+      incorrect:
+        - {text: "Cicerone difensore di Milone parlò poco e male.", correction: "Cicerone, difensore di Milone, parlò poco e male."}
+      false_positives:
+        - "Il professor Bianchi arrivò in ritardo."
+    source: "FER (apposizioni nominali)"
+
+  - id: PUNT-07
+    area: punteggiatura
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Subordinata anteposta senza virgola
+    rule: >
+      La subordinata avverbiale posta prima della principale ne è separata da una virgola: sia quella esplicita
+      (condizionale, temporale, causale, concessiva, finale…), sia quella implicita, che è una vera subordinata:
+      participio assoluto («Risolto il problema, …»), participio congiunto, anche con pronome enclitico («Uscita di
+      casa, …», «Individuatala, …»), gerundio («Tornando indietro, …»), infinito preposizionale («Dopo aver
+      mangiato, …»). Quando la mancanza della virgola produce una lettura sbagliata, o il participio assoluto ha
+      un soggetto diverso da quello della principale, si applica PUNT-12 (errore).
+    exceptions:
+      - "Le completive anteposte («Che tu abbia ragione è evidente»): non sono avverbiali."
+      - "I complementi circostanziali anteposti («Dopo un'ora», «A Parigi», «Il giorno dopo», «Minuti più tardi»): non sono subordinate, e la virgola dopo di essi è facoltativa; si segnalano solo per PUNT-12."
+    examples:
+      incorrect:
+        - {text: "Se avrete pazienza di ascoltarmi vi racconterò quello che è successo.", correction: "Se avrete pazienza di ascoltarmi, vi racconterò quello che è successo."}
+        - {text: "Solo dopo aver accettato l'incarico mi sono reso conto delle difficoltà.", correction: "Solo dopo aver accettato l'incarico, mi sono reso conto delle difficoltà."}
+        - {text: "Tornando indietro si accorse di aver dimenticato le chiavi.", correction: "Tornando indietro, si accorse di aver dimenticato le chiavi."}
+      correct:
+        - "Rassicurata, Géraldine riprese a parlare."
+        - "Accomodatosi al tavolo, Jacques ordinò un caffè."
+      false_positives:
+        - "Che tu abbia ragione è evidente."
+        - "Dopo un'ora arrivò il treno."
+        - "Minuti più tardi i due s'erano scambiati i numeri di telefono."
+    source: >
+      FER (virgola dopo le subordinate avverbiali anteposte); FER17 (con le subordinate circostanziali la virgola
+      tende a esserci quando precedono la reggente: una tendenza, non un obbligo, da cui il livello warning);
+      LUC, «Virgola con il gerundio», p. 94, e «Virgola dopo costrutti impliciti», p. 99; dispensa di scrittura
+      tecnico-scientifica, Università del Salento (https://www.dmf.unisalento.it/~gpco/STS/L3.pdf: quando la
+      secondaria precede la principale si mette la virgola)
+
+  - id: PUNT-08
+    area: punteggiatura
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Virgola davanti a «e» / «o» nell'elenco
+    rule: >
+      Nell'elenco l'ultimo elemento è unito dalla congiunzione «e» oppure «o» senza virgola («pane, latte e caffè»).
+      La virgola davanti alla congiunzione è sconsigliata.
+    exceptions:
+      - "La virgola che chiude un inciso posto prima della congiunzione («Ha comprato il pane, come sempre, e il latte»)."
+      - "La congiunzione che unisce frasi con soggetti diversi o unità lunghe e strutturalmente diverse, dove la virgola evita una lettura errata."
+      - "Il polisindeto («e … e …»), le correlazioni («o … o …») e la «e» con valore avversativo o di rilievo («Lo sapeva, e non disse nulla»)."
+    examples:
+      incorrect:
+        - {text: "Ho comprato pane, latte, zucchero, e caffè.", correction: "Ho comprato pane, latte, zucchero e caffè."}
+      false_positives:
+        - "Lo sapeva, e non disse nulla."
+        - "Ieri ho rivisto Michela, e Maria aveva la luna storta come al solito."
+    source: "FER (virgola davanti a «e» e «o» generalmente sbagliata, con eccezioni); PAS (virgola prima di «e» sconsigliata)"
+
+  - id: PUNT-09
+    area: punteggiatura
+    level: error
+    enabled: true
+    scope: sentence
+    title: Virgola nella consecutiva correlativa
+    rule: >
+      La consecutiva introdotta da «che» in correlazione con «tale», «tanto», «così», «talmente», «a tal punto»
+      nella principale non è separata con la virgola.
+    exceptions:
+      - "La virgola che chiude un inciso posto tra l'antecedente e «che»."
+    examples:
+      incorrect:
+        - {text: "C'è stata una tale confusione, che non trovo più nulla.", correction: "C'è stata una tale confusione che non trovo più nulla."}
+        - {text: "Era così stanco, che si addormentò subito.", correction: "Era così stanco che si addormentò subito."}
+    source: "FER (virgola tra principale e consecutiva correlativa generalmente sbagliata)"
+
+  - id: PUNT-10
+    area: punteggiatura
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Dislocazione senza virgola
+    rule: >
+      L'elemento dislocato a sinistra o a destra e ripreso (o anticipato) da un pronome clitico è separato dal
+      resto della frase con una virgola («Il giornale, l'ho letto»; «L'ho letto, il giornale»).
+    exceptions:
+      - "Il pronome che anticipa una frase completiva («Lo so che hai ragione»): non è una dislocazione di questa regola."
+    examples:
+      incorrect:
+        - {text: "Li ho letti i giornali.", correction: "Li ho letti, i giornali."}
+        - {text: "Il libro non l'ho ancora finito.", correction: "Il libro, non l'ho ancora finito."}
+    source: >
+      FER (virgola che segnala un argomento spostato); A. Chekalil, La dislocazione a sinistra nella didattica
+      dell'italiano LS, Bollettino Itals 83, 2020 (la pausa della dislocazione è resa nello scritto in genere con
+      una virgola). La virgola nella dislocazione è frequente ma non costante nell'uso.
+
+  - id: PUNT-11
+    area: punteggiatura
+    level: warning
+    enabled: true
+    scope: sentence
+    title: Discorso diretto introdotto dalla virgola
+    rule: >
+      Il discorso diretto preceduto dalla frase che lo introduce («disse», «chiese», «rispose»…) è introdotto dai
+      due punti, non dalla virgola.
+    exceptions:
+      - "Il discorso diretto che precede la frase che lo introduce o è interrotto da essa («Vieni», disse; «– Lo conosco di vista, – disse Renzo»): lì la virgola è corretta."
+      - "Il discorso diretto prodotto da un comando dell'autore: valgono le note dell'autore su come il comando rende la battuta."
+    examples:
+      incorrect:
+        - {text: "Lucia mi chiese, «Come stai?»", correction: "Lucia mi chiese: «Come stai?»"}
+      correct:
+        - "«Come stai?» mi chiese Lucia."
+    source: >
+      PAS (i due punti introducono il discorso diretto o la citazione); (da verificare: grammatiche di riferimento
+      sulla virgola come alternativa ammessa)
+
+  - id: PUNT-12
+    area: punteggiatura
+    level: error
+    enabled: true
+    scope: sentence
+    title: Virgola mancante che produce una lettura sbagliata
+    rule: >
+      Dopo una subordinata (esplicita o implicita) o un complemento posti all'inizio della frase manca la virgola, e
+      per questo la frase si presta a una lettura sbagliata: l'ultima parola della subordinata o del complemento si
+      salda a quella che segue (che viene letta come suo oggetto o complemento invece che come soggetto della
+      principale), oppure il participio assoluto ha un soggetto proprio, diverso da quello della principale, e senza
+      virgola i due soggetti si confondono. Nella spiegazione indicare la lettura sbagliata.
+    exceptions:
+      - "Le subordinate e i complementi anteposti la cui lettura è univoca anche senza virgola: per le subordinate vale PUNT-07 (warning); per i complementi la virgola è facoltativa."
+    examples:
+      incorrect:
+        - {text: "Dopo aver mangiato il cane dormiva.", correction: "Dopo aver mangiato, il cane dormiva."}
+        - {text: "Mentre Maria cucinava la pasta si attaccò alla pentola.", correction: "Mentre Maria cucinava, la pasta si attaccò alla pentola."}
+        - {text: "Finita la lezione gli studenti uscirono.", correction: "Finita la lezione, gli studenti uscirono."}
+      false_positives:
+        - "Dopo un'ora arrivò il treno."
+        - "Minuti più tardi i due s'erano scambiati i numeri di telefono."
+    source: >
+      FER (virgola con effetto disambiguante); LUC, «Virgole obbligatorie perché disambiguanti», p. 126, e
+      «Virgola dopo costrutti impliciti», p. 99. Esempio «Dopo aver mangiato il cane dormiva» dalle note
+      dell'autore.

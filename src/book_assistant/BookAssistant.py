@@ -37,6 +37,7 @@ if __name__ == '__main__':
     parser.add_argument("--log-file", default=None, help="Also write the log to this file (overwritten).")
     parser.add_argument("--colour", action="store_true", default=False, help="Keep the colours in the log file, as on the terminal.")
     parser.add_argument("--dry-run", action="store_true", default=False, help="Validate without time-expensive operations.")
+    parser.add_argument("--timeout", type=float, default=None, help="Timeout in seconds.")
 
     for command in command_map.values():
         command.process_args(parser)

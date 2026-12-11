@@ -40,13 +40,11 @@ class SpellCheckerCommand(CommandBase):
     def process_args(self, parser: ArgumentParser) -> None:
         parser.add_argument("--dict", action="append", default=None,
                             help="Optional custom dictionary file. Can be repeated.")
-        parser.add_argument("--timeout", type=float, default=_DEFAULT_TIMEOUT,
-                            help=f"Max. seconds LanguageTool may spend checking a single chunk of text (default: {_DEFAULT_TIMEOUT:g}).")
 
     def run(self, args) -> None:
-        if args.timeout <= 0:
+        if args.timeout is not None and args.timeout <= 0:
             raise ValueError(f"--timeout must be positive, got: {args.timeout}")
-        self._timeout = args.timeout
+        self._timeout = args.timeout if args.timeout is not None else _DEFAULT_TIMEOUT
         for dict_file in (args.dict or []):
             self._load_dictionary(dict_file)
             log(f"Custom dictionary loaded from: {dict_file}")
