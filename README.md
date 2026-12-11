@@ -79,6 +79,7 @@ Do not move the script: it detects the Python file position by looking at its ow
 | `--version`         | Print version number.                                        |
 | `--dry-run`         | Validate input without performing time-expensive operations. |
 | `--timeout <seconds>` | Timeout in seconds: its meaning and its default depend on the command (see `spellcheck`, `grammarcheck` and `llmtask`). |
+| `--language <language>` | Language of the text: its meaning, its valid values and its default depend on the command (see `tts`). |
 
 ---
 
@@ -122,10 +123,10 @@ BookAssistant stats <path> [--latex-toc <book.toc>]
 
 ### `tts`
 
-Renders text to a WAV or MP3 file. Supports speaker tags for multi-character narration, voice instructions, and word-level pronunciation patches.
+Renders text to a WAV or MP3 file. Supports speaker tags for multi-character narration, voice instructions, and word-level pronunciation patches. The language of the text is set with `--language` (default: `english`).
 
 ```bash
-BookAssistant tts <path> --voices-config voices.cfg --output output.wav
+BookAssistant tts <path> --language italian --voices-config voices.cfg --output output.wav
 ```
 
 → See [TTS.md](docs/TTS.md) for full documentation.

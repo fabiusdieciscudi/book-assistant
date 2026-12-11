@@ -155,7 +155,7 @@ def tts_command():
     from book_assistant.tts.TTSCommand import TTSCommand
     set_debug(True)
     command = TTSCommand()
-    command._setup(qwen3_clone_config=_VOICES_CONFIGS, format="MP3")
+    command._setup(qwen3_clone_config=_VOICES_CONFIGS, format="MP3", language="italian")    # the samples are Italian
     return command
 
 
