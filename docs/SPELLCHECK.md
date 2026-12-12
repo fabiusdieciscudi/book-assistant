@@ -34,7 +34,7 @@ Tag any passage with `@<language>` to switch the active language for everything 
 | `@swedish`    | Swedish                     |
 | `@turkish`    | Turkish                     |
 
-The default language is **Italian**. A bare `@` tag with no name resets to Italian.
+The default language is **Italian**. A tag with an unsupported language, or a bare `@` with no name, is reported as an error, and the language doesn't change.
 
 ### Example
 
@@ -59,13 +59,13 @@ BookAssistant spellcheck <path> --dict base.txt --dict extra.txt
 
 ### Dictionary File Format
 
-A dictionary file is a plain UTF-8 text file. Lines starting with `#` are comments and are ignored. Words are grouped under language sections declared with `@<language>`:
+A dictionary file is a plain UTF-8 text file. A `#` starts a comment, which goes on to the end of the line: it can fill the line, or follow a word or a section. Words are grouped under language sections declared with `@<language>`:
 
 ```
 # My custom dictionary
 
 @italian
-Bolgheri
+Bolgheri          # place names
 Calafuria
 brontidi
 calette
@@ -80,8 +80,9 @@ patou
 ```
 
 - Each `@language` line starts a new section; all words below it belong to that language until the next `@language` tag.
+- Words before the first `@language` line are Italian.
 - One word per line.
-- The language name must match the supported language names in the table above.
+- The language name must match the supported language names in the table above. An unsupported language, or a bare `@` with no name, is reported as an error, naming the dictionary file and the line; the words in that section are ignored.
 
 ---
 

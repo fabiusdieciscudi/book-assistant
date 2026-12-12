@@ -8,7 +8,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 from language_tool_python import LanguageTool
 from ..CommandBase import CommandBase
-from ..Commons import log, red, debug, measure_time
+from ..Commons import log, red, debug, error, measure_time
 
 _SPELLCHECK_COMMAND = "spellcheck"
 _DEFAULT_TIMEOUT = 10.0
@@ -27,6 +27,11 @@ _LANGUAGE_MAP = {
     'swedish':    'sv',
     'turkish':    'tr'
 }
+
+
+def _unsupported_tag(lang: str) -> str:
+    """The message for a language tag (without the @) that isn't in _LANGUAGE_MAP, including an empty one."""
+    return f"Unsupported language: @{lang}" if lang else "'@' without a language"
 
 
 class SpellCheckerCommand(CommandBase):
@@ -62,21 +67,21 @@ class SpellCheckerCommand(CommandBase):
         lang = "italian"
 
         with open(file_path, encoding="utf-8") as f:
-            for raw_line in f:
-                line = raw_line.strip()
+            for line_number, raw_line in enumerate(f, 1):
+                line = raw_line.split('#', 1)[0].strip()     # a comment can fill the line, or follow a word or a section
 
-                if not line or line.startswith('#'):
+                if not line:
                     continue
 
                 if line.startswith('@'):
                     lang = line[1:].strip().lower()
-                    if lang not in self._dictionary:
-                        self._dictionary[lang] = set()
+                    if lang not in _LANGUAGE_MAP:
+                        error(f"{file_path}[{line_number}]: {_unsupported_tag(lang)}")
                     continue
 
                 word = line.strip()
                 if word:
-                    self._dictionary[lang].add(word)
+                    self._dictionary.setdefault(lang, set()).add(word)
 
     def _run(self, args, file_path: Path) -> None:
         current_lang_code = 'it'
@@ -101,10 +106,10 @@ class SpellCheckerCommand(CommandBase):
                 if not word.startswith("@"):
                     accumulator.append(word)
                 else:
-                    requested_lang = word[1:].lower().strip() or "italian"
+                    requested_lang = word[1:].lower().strip()
 
                     if requested_lang not in _LANGUAGE_MAP:
-                        log(f"{file_name}[{line_number}]: Unsupported language: @{requested_lang}")
+                        error(f"{file_name}[{line_number}]: {_unsupported_tag(requested_lang)}")
                     else:
                         new_lang_code = _LANGUAGE_MAP[requested_lang]
                         if new_lang_code != current_lang_code:

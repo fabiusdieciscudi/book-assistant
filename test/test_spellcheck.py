@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: © 2026-present Fabius Dieciscudi
+# SPDX-License-Identifier: MIT
+
+"""Tests for the language tags and the dictionaries of spellcheck. LanguageTool is replaced by a fake: no Java, no
+network."""
+
+import argparse
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+from book_assistant.spellchecker.SpellCheckerCommand import SpellCheckerCommand
+
+module = sys.modules[SpellCheckerCommand.__module__]       # the package exports the class under the module's name
+
+
+class FakeTool:
+    """Records the (language code, text) pairs it checks, and reports every word in *typos* as a spelling error."""
+
+    def __init__(self, lang_code: str, checked: list, typos: set[str]):
+        self.lang_code, self.checked, self.typos = lang_code, checked, typos
+
+    def check(self, text: str):
+        self.checked.append((self.lang_code, text))
+        return [SimpleNamespace(rule_id="MORFOLOGIK_RULE_X", category="TYPOS", matched_text=w)
+                for w in text.split() if w in self.typos]
+
+    def close(self):
+        pass
+
+
+@pytest.fixture
+def run_spellcheck(monkeypatch, tmp_path):
+    """Runs spellcheck on *text* with the given options. Returns the checked (code, text) pairs, the spelling errors
+    and the error messages."""
+    def run(text: str, typos: set[str] = frozenset(), dictionary: str | None = None, **options):
+        checked, logged, errors = [], [], []
+        monkeypatch.setattr(SpellCheckerCommand, "_create_language_tool",
+                            lambda self, code: FakeTool(code, checked, typos))
+        monkeypatch.setattr(module, "log", lambda message, new_line=True: logged.append(message) if new_line else None)
+        monkeypatch.setattr(module, "error", errors.append)
+        path = tmp_path / "chapter.txt"
+        path.write_text(text, encoding="utf-8")
+        dict_files = None
+        if dictionary is not None:
+            dict_path = tmp_path / "dict.txt"
+            dict_path.write_text(dictionary, encoding="utf-8")
+            dict_files = [str(dict_path)]
+        args = argparse.Namespace(path=str(path), dict=dict_files, timeout=None, dry_run=False, **options)
+        SpellCheckerCommand().run(args)
+        typo_lines = [line for line in logged if line.startswith("chapter.txt[")]
+        return checked, typo_lines, errors
+    return run
+
+
+def test_language_tags(run_spellcheck):
+    checked, _, errors = run_spellcheck("Nel mezzo @english In the middle @italian mi ritrovai\n@french Le milieu\n")
+    assert checked == [("it", "Nel mezzo"), ("en", "In the middle"), ("it", "mi ritrovai"), ("fr", "Le milieu")]
+    assert errors == []
+
+
+def test_bare_tag_is_an_error(run_spellcheck):
+    checked, _, errors = run_spellcheck("Disse @english good morning @ and smiled\n")
+    assert checked == [("it", "Disse"), ("en", "good morning and smiled")]
+    assert errors == ["chapter.txt[1]: '@' without a language"]
+
+
+def test_unsupported_language_is_an_error(run_spellcheck):
+    checked, _, errors = run_spellcheck("Ciao\n@klingon Qapla\n")
+    assert checked == [("it", "Ciao"), ("it", "Qapla")]
+    assert errors == ["chapter.txt[2]: Unsupported language: @klingon"]
+
+
+def test_dictionary_words_before_any_section_are_italian(run_spellcheck):
+    _, typos, _ = run_spellcheck("Frodo e Bilbo\n", typos={"Frodo", "Bilbo"}, dictionary="Frodo\n@english\nBilbo\n")
+    assert len(typos) == 1 and "Bilbo" in typos[0] and "'italian'" in typos[0]
+
+
+def test_dictionary_comments(run_spellcheck):
+    dictionary = "# names\n@italian   # characters\nFrodo # a hobbit\nBilbo# another hobbit\n   # indented comment\n"
+    _, typos, _ = run_spellcheck("Frodo e Bilbo\n", typos={"Frodo", "Bilbo"}, dictionary=dictionary)
+    assert typos == []
+
+
+@pytest.mark.parametrize("section, message", [("@", "'@' without a language"),
+                                              ("@klingon", "Unsupported language: @klingon"),
+                                              ("@ # comment", "'@' without a language")])
+def test_dictionary_bad_section_is_an_error(run_spellcheck, section, message):
+    """The error is reported, and the program goes on: the words in that section are ignored."""
+    checked, typos, errors = run_spellcheck("Ciao Frodo\n", typos={"Frodo"}, dictionary=f"@italian\n{section}\nFrodo\n")
+    assert len(errors) == 1 and errors[0].endswith(f"dict.txt[2]: {message}")
+    assert checked == [("it", "Ciao Frodo")]
+    assert len(typos) == 1 and "Frodo" in typos[0]
