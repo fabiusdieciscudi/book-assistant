@@ -12,6 +12,7 @@ from ..Commons import log, red, debug, error, measure_time
 
 _SPELLCHECK_COMMAND = "spellcheck"
 _DEFAULT_TIMEOUT = 10.0
+_DEFAULT_LANGUAGE = "english"
 
 _LANGUAGE_MAP = {
     'catalan':    'ca',
@@ -41,6 +42,7 @@ class SpellCheckerCommand(CommandBase):
         self._lang_tools: dict[str, LanguageTool] = {}
         self._dictionary: dict[str, set[str]] = {}
         self._timeout: float = _DEFAULT_TIMEOUT
+        self._language: str = _DEFAULT_LANGUAGE
 
     def process_args(self, parser: ArgumentParser) -> None:
         parser.add_argument("--dict", action="append", default=None,
@@ -50,6 +52,11 @@ class SpellCheckerCommand(CommandBase):
         if args.timeout is not None and args.timeout <= 0:
             raise ValueError(f"--timeout must be positive, got: {args.timeout}")
         self._timeout = args.timeout if args.timeout is not None else _DEFAULT_TIMEOUT
+        language = args.language or _DEFAULT_LANGUAGE
+        if language not in _LANGUAGE_MAP:
+            raise ValueError(f"Unsupported language: {language} - valid values: {', '.join(_LANGUAGE_MAP)}")
+        self._language = language
+        log(f"Language at the start of each file: {language}")
         for dict_file in (args.dict or []):
             self._load_dictionary(dict_file)
             log(f"Custom dictionary loaded from: {dict_file}")
@@ -64,7 +71,7 @@ class SpellCheckerCommand(CommandBase):
         if not file_path.is_file():
             raise FileNotFoundError(f"File not found: {file_path}")
 
-        lang = "italian"
+        lang = self._language
 
         with open(file_path, encoding="utf-8") as f:
             for line_number, raw_line in enumerate(f, 1):
@@ -84,8 +91,8 @@ class SpellCheckerCommand(CommandBase):
                     self._dictionary.setdefault(lang, set()).add(word)
 
     def _run(self, args, file_path: Path) -> None:
-        current_lang_code = 'it'
-        current_lang_name = 'italian'
+        current_lang_name = self._language
+        current_lang_code = _LANGUAGE_MAP[current_lang_name]
         accumulator: list[str] = []
         line_number = 0
 

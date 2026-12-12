@@ -79,7 +79,7 @@ Do not move the script: it detects the Python file position by looking at its ow
 | `--version`         | Print version number.                                        |
 | `--dry-run`         | Validate input without performing time-expensive operations. |
 | `--timeout <seconds>` | Timeout in seconds: its meaning and its default depend on the command (see `spellcheck`, `grammarcheck` and `llmtask`). |
-| `--language <language>` | Language of the text: its meaning, its valid values and its default depend on the command (see `tts`). |
+| `--language <language>` | Language of the text: its meaning, its valid values and its default depend on the command (see `spellcheck` and `tts`). |
 
 ---
 
@@ -87,10 +87,10 @@ Do not move the script: it detects the Python file position by looking at its ow
 
 ### `spellcheck`
 
-Checks spelling across multilingual manuscripts. Language can be switched mid-file using `@language` tags. Supports custom dictionaries for proper nouns and domain-specific terms.
+Checks spelling across multilingual manuscripts. Each file starts in the language given with `--language` (default: `english`), which can be switched mid-file using `@language` tags. Supports custom dictionaries for proper nouns and domain-specific terms.
 
 ```bash
-BookAssistant spellcheck <path> [--dict <dictionary.txt>] [--timeout <seconds>]
+BookAssistant spellcheck <path> [--language italian] [--dict <dictionary.txt>] [--timeout <seconds>]
 ```
 
 → See [SPELLCHECK.md](docs/SPELLCHECK.md) for full documentation.

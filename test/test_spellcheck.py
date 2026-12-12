@@ -32,9 +32,9 @@ class FakeTool:
 
 @pytest.fixture
 def run_spellcheck(monkeypatch, tmp_path):
-    """Runs spellcheck on *text* with the given options. Returns the checked (code, text) pairs, the spelling errors
+    """Runs spellcheck on *text* with the given options (by default, --language italian). Returns the checked (code, text) pairs, the spelling errors
     and the error messages."""
-    def run(text: str, typos: set[str] = frozenset(), dictionary: str | None = None, **options):
+    def run(text: str, typos: set[str] = frozenset(), dictionary: str | None = None, language: str | None = "italian"):
         checked, logged, errors = [], [], []
         monkeypatch.setattr(SpellCheckerCommand, "_create_language_tool",
                             lambda self, code: FakeTool(code, checked, typos))
@@ -47,7 +47,7 @@ def run_spellcheck(monkeypatch, tmp_path):
             dict_path = tmp_path / "dict.txt"
             dict_path.write_text(dictionary, encoding="utf-8")
             dict_files = [str(dict_path)]
-        args = argparse.Namespace(path=str(path), dict=dict_files, timeout=None, dry_run=False, **options)
+        args = argparse.Namespace(path=str(path), dict=dict_files, timeout=None, dry_run=False, language=language)
         SpellCheckerCommand().run(args)
         typo_lines = [line for line in logged if line.startswith("chapter.txt[")]
         return checked, typo_lines, errors
@@ -72,9 +72,13 @@ def test_unsupported_language_is_an_error(run_spellcheck):
     assert errors == ["chapter.txt[2]: Unsupported language: @klingon"]
 
 
-def test_dictionary_words_before_any_section_are_italian(run_spellcheck):
-    _, typos, _ = run_spellcheck("Frodo e Bilbo\n", typos={"Frodo", "Bilbo"}, dictionary="Frodo\n@english\nBilbo\n")
-    assert len(typos) == 1 and "Bilbo" in typos[0] and "'italian'" in typos[0]
+@pytest.mark.parametrize("language", ["italian", None])
+def test_dictionary_words_before_any_section_follow_the_language(run_spellcheck, language):
+    """Without --language, they are English, like the text."""
+    other = "english" if language else "italian"
+    _, typos, _ = run_spellcheck("Frodo and Bilbo\n", typos={"Frodo", "Bilbo"},
+                                 dictionary=f"Frodo\n@{other}\nBilbo\n", language=language)
+    assert len(typos) == 1 and "Bilbo" in typos[0] and f"'{language or 'english'}'" in typos[0]
 
 
 def test_dictionary_comments(run_spellcheck):
@@ -92,3 +96,21 @@ def test_dictionary_bad_section_is_an_error(run_spellcheck, section, message):
     assert len(errors) == 1 and errors[0].endswith(f"dict.txt[2]: {message}")
     assert checked == [("it", "Ciao Frodo")]
     assert len(typos) == 1 and "Frodo" in typos[0]
+
+
+TEXT = "Nel mezzo del cammin\n@english In the middle @italian mi ritrovai\n"
+
+
+def test_default_language_is_english(run_spellcheck):
+    checked, _, _ = run_spellcheck(TEXT, language=None)
+    assert checked == [("en", "Nel mezzo del cammin"), ("en", "In the middle"), ("it", "mi ritrovai")]
+
+
+def test_language_option_sets_the_start_of_each_file(run_spellcheck):
+    checked, _, _ = run_spellcheck(TEXT, language="french")
+    assert checked == [("fr", "Nel mezzo del cammin"), ("en", "In the middle"), ("it", "mi ritrovai")]
+
+
+def test_unsupported_language_option(run_spellcheck):
+    with pytest.raises(ValueError, match="Unsupported language: klingon"):
+        run_spellcheck("Ciao\n", language="klingon")
