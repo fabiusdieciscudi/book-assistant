@@ -23,18 +23,22 @@ Tag any passage with `@<language>` to switch the active language for everything 
 |---------------|-----------------------------|
 | `@catalan`    | Catalan                     |
 | `@dutch`      | Dutch                       |
-| `@english`    | English                     |
+| `@english`    | English (default)           |
 | `@french`     | French                      |
 | `@german`     | German                      |
 | `@irish`      | Irish                       |
-| `@italian`    | Italian (default)           |
+| `@italian`    | Italian                     |
 | `@latin`      | Latin (checked via Italian) |
 | `@portuguese` | Portuguese                  |
 | `@spanish`    | Spanish                     |
 | `@swedish`    | Swedish                     |
 | `@turkish`    | Turkish                     |
 
-The default language is **Italian**. A tag with an unsupported language, or a bare `@` with no name, is reported as an error, and the language doesn't change.
+Each file starts in the language given with `--language`, which takes the names in the table above without the `@` (default: **English**). A tag with an unsupported language, or a bare `@` with no name, is reported as an error, and the language doesn't change.
+
+```bash
+BookAssistant spellcheck my_novel/ --language italian
+```
 
 ### Example
 
@@ -44,7 +48,7 @@ Nel mezzo del cammin di nostra vita
 @italian mi ritrovai per una selva oscura
 ```
 
-The first and third line are checked as Italian, the second as English.
+With `--language italian`, the first and third line are checked as Italian, the second as English. Without it, the first line is checked as English.
 
 ---
 
@@ -80,7 +84,7 @@ patou
 ```
 
 - Each `@language` line starts a new section; all words below it belong to that language until the next `@language` tag.
-- Words before the first `@language` line are Italian.
+- Words before the first `@language` line belong to the language given with `--language` (default: English).
 - One word per line.
 - The language name must match the supported language names in the table above. An unsupported language, or a bare `@` with no name, is reported as an error, naming the dictionary file and the line; the words in that section are ignored.
 
@@ -112,6 +116,7 @@ chapter01.txt[1/312]
 
 | Option          | Description                                                                               |
 |-----------------|-------------------------------------------------------------------------------------------|
+| `--language <l>`| Language at the start of each file, before any `@language` tag (default: `english`).      |
 | `--dict <file>` | Load a custom dictionary file. Can be repeated to load multiple files.                    |
 | `--timeout <s>` | Max. seconds LanguageTool may spend checking a single chunk of text (default: 10).        |
 | `--debug`       | Enable verbose logging.                                                                   |
