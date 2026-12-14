@@ -56,7 +56,7 @@ class SpellCheckerCommand(CommandBase):
         if language not in _LANGUAGE_MAP:
             raise ValueError(f"Unsupported language: {language} - valid values: {', '.join(_LANGUAGE_MAP)}")
         self._language = language
-        log(f"Language at the start of each file: {language}")
+        debug(f"Default language: {language}")
         for dict_file in (args.dict or []):
             self._load_dictionary(dict_file)
             log(f"Custom dictionary loaded from: {dict_file}")
