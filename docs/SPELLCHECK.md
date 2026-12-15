@@ -17,7 +17,7 @@ BookAssistant spellcheck <path>
 
 ## Supported Languages
 
-Tag any passage with `@<language>` to switch the active language for everything that follows. The tag must appear as a standalone word (i.e. separated by spaces).
+Tag any passage with `@<language>` to switch the active language for everything that follows. The tag must appear as a standalone word, separated by whitespace on both sides: it runs from the `@` to the next whitespace, so `@english's` is an unsupported language, while in `(@english` the `@` is not at the start of a word and it is just text. For a genitive after a tag, add a space: `@english 's car`.
 
 | Tag           | Language                    |
 |---------------|-----------------------------|
@@ -126,4 +126,4 @@ chapter01.txt[1/312]
 ## Notes
 
 - Curly apostrophes (`'`) are normalised to straight apostrophes (`'`) before checking.
-- Punctuation characters `.,!?;:—…()[]{}"""«»` are stripped from words before checking.
+- The text between the tags is checked as written, punctuation included, so that LanguageTool sees whole sentences.
