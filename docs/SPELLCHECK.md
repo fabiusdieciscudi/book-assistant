@@ -28,7 +28,7 @@ Tag any passage with `@<language>` to switch the active language for everything 
 | `@german`     | German                      |
 | `@irish`      | Irish                       |
 | `@italian`    | Italian                     |
-| `@latin`      | Latin (checked via Italian) |
+| `@latin`      | Latin (custom dictionaries) |
 | `@portuguese` | Portuguese                  |
 | `@spanish`    | Spanish                     |
 | `@swedish`    | Swedish                     |
@@ -87,6 +87,10 @@ patou
 - Words before the first `@language` line belong to the language given with `--language` (default: English).
 - One word per line.
 - The language name must match the supported language names in the table above. An unsupported language, or a bare `@` with no name, is reported as an error, naming the dictionary file and the line; the words in that section are ignored.
+
+### Latin
+
+LanguageTool doesn't support Latin, so Latin passages are checked against the `@latin` sections of the custom dictionaries only: every word that isn't there is reported, with the category `NOT_IN_DICTIONARY`. A word is a run of letters: numbers and punctuation are not checked, and a hyphenated word is checked as two words. A word with a capital initial is also accepted when the dictionary has it with a lowercase initial (a capital at the start of a sentence), but not the other way round.
 
 ---
 
