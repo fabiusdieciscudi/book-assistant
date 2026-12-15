@@ -9,7 +9,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 from language_tool_python import LanguageTool
 from ..CommandBase import CommandBase
-from ..Commons import log, red, debug, error, measure_time
+from ..Commons import log, red, debug, error, measure_time, warning
 
 _SPELLCHECK_COMMAND = "spellcheck"
 _DEFAULT_TIMEOUT = 10.0
@@ -23,7 +23,7 @@ _LANGUAGE_MAP = {
     'german':     'de',
     'irish':      'ga',
     'italian':    'it',
-    'latin':      'it',
+    'latin':      'la', # unused, latin only deals with custom dictionaries
     'portuguese': 'pt',
     'spanish':    'es',
     'swedish':    'sv',
@@ -31,6 +31,8 @@ _LANGUAGE_MAP = {
 }
 
 _TAG = re.compile(r"(?<!\S)@(\S*)")         # a language tag is a word that starts with @, separated by whitespace
+_WORD = re.compile(r"[^\W\d_]+")              # a word, for the languages without LanguageTool: a run of letters
+_NOT_IN_DICTIONARY = "NOT_IN_DICTIONARY"
 
 
 def _unsupported_tag(lang: str) -> str:
@@ -134,17 +136,22 @@ class SpellCheckerCommand(CommandBase):
 
     def _close(self) -> None:
         for tool in self._lang_tools.values():
-            tool.close()
+            if tool:
+                tool.close()
         self._lang_tools.clear()
 
-    def _get_or_create_tool(self, lang_code: str) -> LanguageTool:
+    def _get_or_create_tool(self, lang_code: str) -> LanguageTool | None:
         """Return a cached LanguageTool, creating it on first use.
 
         :param lang_code:   BCP-47 language code
         :return:            the LanguageTool instance
         """
         if lang_code not in self._lang_tools:
-            self._lang_tools[lang_code] = self._create_language_tool(lang_code)
+            if lang_code == 'la':
+                warning("No LanguageTool for latin, will only use custom dictionaries.")
+                self._lang_tools[lang_code] = None
+            else:
+                self._lang_tools[lang_code] = self._create_language_tool(lang_code)
         return self._lang_tools[lang_code]
 
     def _create_language_tool(self, lang_code: str) -> LanguageTool:
@@ -183,7 +190,17 @@ class SpellCheckerCommand(CommandBase):
         if not partial_text:
             return
 
+        known_words = self._dictionary.get(lang_name, set())
         tool = self._get_or_create_tool(lang_code)
+
+        if tool is None:
+            # No LanguageTool: every word must be in the custom dictionaries, as written or with a lowercase initial
+            # (a capital at the start of a sentence).
+            for word in _WORD.findall(partial_text):
+                if word not in known_words and word[0].lower() + word[1:] not in known_words:
+                    log(f"{file_name}[{line_number}]: '{lang_name}' '{red(word)}' {_NOT_IN_DICTIONARY}")
+            return
+
         matches = tool.check(partial_text)
 
         errors = [
@@ -193,7 +210,6 @@ class SpellCheckerCommand(CommandBase):
                or m.category == 'TYPOS'
         ]
 
-        known_words = self._dictionary.get(lang_name, set())
         for err in errors:
             if err.matched_text not in known_words:
                 log(f"{file_name}[{line_number}]: '{lang_name}' '{red(err.matched_text)}' {err.category}")

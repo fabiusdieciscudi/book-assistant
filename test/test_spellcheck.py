@@ -147,3 +147,23 @@ def test_a_tag_runs_to_the_next_whitespace(run_spellcheck):
     checked, _, errors = run_spellcheck("Disse @english's car\n")
     assert checked == [("it", "Disse car")]
     assert errors == ["chapter.txt[1]: Unsupported language: @english's"]
+
+
+def test_latin_is_checked_against_the_dictionaries(run_spellcheck):
+    """No LanguageTool for Latin: every word that isn't in the @latin dictionary is reported. A capital initial is
+    accepted for a lowercase word; numbers and punctuation are not words."""
+    checked, typos, _ = run_spellcheck("Disse: @latin Est omnis Gallia divisa, anno 52. @italian E tacque.\n",
+                                       dictionary="@latin\nest\nomnis\nGallia\nanno\n")
+    assert checked == [("it", "Disse:"), ("it", "E tacque.")]            # no LanguageTool for Latin
+    assert len(typos) == 1
+    assert "'latin'" in typos[0] and "divisa" in typos[0] and typos[0].endswith("NOT_IN_DICTIONARY")
+
+
+def test_latin_lowercase_is_not_accepted_for_a_capital(run_spellcheck):
+    _, typos, _ = run_spellcheck("@latin gallia\n", dictionary="@latin\nGallia\n")
+    assert len(typos) == 1 and "gallia" in typos[0]
+
+
+def test_latin_words_of_other_languages_are_not_accepted(run_spellcheck):
+    _, typos, _ = run_spellcheck("@latin Roma\n", dictionary="@italian\nRoma\n")
+    assert len(typos) == 1 and "Roma" in typos[0]
