@@ -114,3 +114,36 @@ def test_language_option_sets_the_start_of_each_file(run_spellcheck):
 def test_unsupported_language_option(run_spellcheck):
     with pytest.raises(ValueError, match="Unsupported language: klingon"):
         run_spellcheck("Ciao\n", language="klingon")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("@english I saw that it’s larger, then I screamed.\n",  [("en", "I saw that it's larger, then I screamed.")]),
+    ("«Ciao», disse. @english “Hello!” (he smiled)\n",        [("it", "«Ciao», disse."), ("en", "“Hello!” (he smiled)")]),
+    ("Era   tardi;   @english   so   late…\n",                [("it", "Era   tardi;"), ("en", "so   late…")]),
+])
+def test_text_is_checked_as_written(run_spellcheck, text, expected):
+    """Punctuation and spacing are kept: LanguageTool sees the sentences (only the curly apostrophe is normalised)."""
+    checked, _, errors = run_spellcheck(text)
+    assert checked == expected
+    assert errors == []
+
+
+def test_genitive_after_a_tag(run_spellcheck):
+    checked, _, errors = run_spellcheck("@english I took @italian Roberto @english 's car.\n")
+    assert checked == [("en", "I took"), ("it", "Roberto"), ("en", "'s car.")]
+    assert errors == []
+
+
+@pytest.mark.parametrize("text", ["Disse (@english Hello)\n", "mario@example.com\n"])
+def test_an_at_inside_a_word_is_not_a_tag(run_spellcheck, text):
+    """An @ after other characters is not a tag: it is checked as text."""
+    checked, _, errors = run_spellcheck(text)
+    assert checked == [("it", text.strip())]
+    assert errors == []
+
+
+def test_a_tag_runs_to_the_next_whitespace(run_spellcheck):
+    """Without the space before the genitive, the tag is not English: it is reported, and the language doesn't change."""
+    checked, _, errors = run_spellcheck("Disse @english's car\n")
+    assert checked == [("it", "Disse car")]
+    assert errors == ["chapter.txt[1]: Unsupported language: @english's"]

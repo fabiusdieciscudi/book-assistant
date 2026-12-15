@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: MIT
 
 import os
+import re
 from argparse import ArgumentParser
 from pathlib import Path
 from language_tool_python import LanguageTool
@@ -28,6 +29,8 @@ _LANGUAGE_MAP = {
     'swedish':    'sv',
     'turkish':    'tr'
 }
+
+_TAG = re.compile(r"(?<!\S)@(\S*)")         # a language tag is a word that starts with @, separated by whitespace
 
 
 def _unsupported_tag(lang: str) -> str:
@@ -93,7 +96,7 @@ class SpellCheckerCommand(CommandBase):
     def _run(self, args, file_path: Path) -> None:
         current_lang_name = self._language
         current_lang_code = _LANGUAGE_MAP[current_lang_name]
-        accumulator: list[str] = []
+        accumulator: list[str] = []                 # the pieces of text in the current language
         line_number = 0
 
         file_name = file_path.name
@@ -106,26 +109,27 @@ class SpellCheckerCommand(CommandBase):
             line_number += 1
             log(f"{file_name}[{line_number}/{len(lines)}]", new_line=False)
             line = line.replace("’", "'")
+            position = 0
 
-            for word in line.split():
-                word = ''.join(c for c in word if not c in '.,!?;:—…()[]{}"“”«»').strip()
+            # The text between the tags goes to LanguageTool as written, punctuation included: the rules that look at
+            # the context (e.g. than/then) need it.
+            for tag in _TAG.finditer(line):
+                accumulator.append(line[position:tag.start()])
+                position = tag.end()
+                requested_lang = tag.group(1).lower()
 
-                if not word.startswith("@"):
-                    accumulator.append(word)
+                if requested_lang not in _LANGUAGE_MAP:
+                    error(f"{file_name}[{line_number}]: {_unsupported_tag(requested_lang)}")
                 else:
-                    requested_lang = word[1:].lower().strip()
+                    new_lang_code = _LANGUAGE_MAP[requested_lang]
+                    if new_lang_code != current_lang_code:
+                        self._check_text(accumulator, current_lang_code, current_lang_name, file_name, line_number)
+                        accumulator = []
+                        current_lang_code = new_lang_code
+                        current_lang_name = requested_lang
 
-                    if requested_lang not in _LANGUAGE_MAP:
-                        error(f"{file_name}[{line_number}]: {_unsupported_tag(requested_lang)}")
-                    else:
-                        new_lang_code = _LANGUAGE_MAP[requested_lang]
-                        if new_lang_code != current_lang_code:
-                            self._check_words(accumulator, current_lang_code, current_lang_name, file_name, line_number)
-                            accumulator = []
-                            current_lang_code = new_lang_code
-                            current_lang_name = requested_lang
-
-            self._check_words(accumulator, current_lang_code, current_lang_name, file_name, line_number)
+            accumulator.append(line[position:])
+            self._check_text(accumulator, current_lang_code, current_lang_name, file_name, line_number)
             accumulator = []
 
     def _close(self) -> None:
@@ -161,24 +165,24 @@ class SpellCheckerCommand(CommandBase):
         debug(f"LanguageTool for {lang_code} created in: {seconds:.3f} sec (timeout: {self._timeout:g} sec)")
         return tool
 
-    def _check_words(self,
-                     accumulator: list[str],
-                     lang_code: str,
-                     lang_name: str,
-                     file_name: str,
-                     line_number: int) -> None:
-        """Run LanguageTool on the accumulated words and report spelling errors.
+    def _check_text(self,
+                    accumulator: list[str],
+                    lang_code: str,
+                    lang_name: str,
+                    file_name: str,
+                    line_number: int) -> None:
+        """Run LanguageTool on the accumulated text and report spelling errors.
 
-        :param accumulator:     words collected since the last flush
+        :param accumulator:     pieces of text collected since the last flush, as written in the file
         :param lang_code:       BCP-47 language code
         :param lang_name:       human-readable language name (used for dictionary lookup)
         :param file_name:       source file name (for error messages)
         :param line_number:     current line number (for error messages)
         """
-        if not accumulator:
+        partial_text = ' '.join(piece.strip() for piece in accumulator if piece.strip())
+        if not partial_text:
             return
 
-        partial_text = ' '.join(accumulator)
         tool = self._get_or_create_tool(lang_code)
         matches = tool.check(partial_text)
 
