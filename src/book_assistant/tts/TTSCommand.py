@@ -268,6 +268,25 @@ def _split_pauses(text: str) -> list[str | float | None | Sfx]:
     return [part for part in parts if not isinstance(part, str) or any(c.isalnum() for c in part)]
 
 
+_SUBTITLE_TAG_PATTERN = re.compile(r'\s*' + _PAUSE_TAG_PATTERN.pattern, re.IGNORECASE)
+_SUBTITLE_CONTINUATION = "…"
+
+
+def _subtitle_text(text: str) -> str:
+    """The text of a line as a subtitle.
+
+    The pause and sound effect tags are removed, with the spaces before them. A leading comma, left over when a
+    sentence is split between dialogue and narration (``«Ciao!», disse Roberto.``), is removed too; if what follows it
+    starts with a capital, it's marked as a continuation with an ellipsis (``, Roberto disse.`` -> ``… Roberto disse.``).
+    """
+    text = _SUBTITLE_TAG_PATTERN.sub("", text).strip()
+    if text.startswith(","):
+        text = text[1:].strip()
+        if text[:1].isupper():
+            text = f"{_SUBTITLE_CONTINUATION} {text}"
+    return text
+
+
 def _normalized_pauses(text: str) -> str:
     """Rewrites the pause and sound effect tags in a compact form (e.g. ``[ pause : 1.5 ]`` -> ``[pause:1.5]``,
     ``[sfx: germani reali ; overlay]`` -> ``[sfx:germani reali;overlay]``), so that sentence splitting never cuts through a tag."""
@@ -713,13 +732,14 @@ class TTSCommand(CommandBase):
         output.flush()
 
     def _subtitle_lines(self) -> list[tuple[float, float, str]]:
-        """The subtitles: the labels, with the speaker's name before the text if requested, as patched by
-        --speaker-name-patches (a name without a patch is shown as it is)."""
+        """The subtitles: the text of the labels (see _subtitle_text), with the speaker's name before it if requested,
+        as patched by --speaker-name-patches (a name without a patch is shown as it is)."""
+        lines = [(start, end, _subtitle_text(text)) for start, end, text in self._labels]
         if not self._subtitle_speakers:
-            return self._labels
+            return lines
         # Round brackets, since in LRC a text starting with [ is taken as a further timestamp
         return [(start, end, f"({self._speaker_name_patches_map.get(name, name)}) {text}" if name else text)
-                for (start, end, text), name in zip(self._labels, self._label_speakers)]
+                for (start, end, text), name in zip(lines, self._label_speakers)]
 
     def _process_text(self, tts: AbstractTTS, sentence: str, instruct: str, waveforms: list[Any],
                       voice_params: dict[str, Any] | None = None) -> None:
