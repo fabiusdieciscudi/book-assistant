@@ -135,7 +135,19 @@ def test_sfx_pan_option(body, pan):
     assert options.get("pan") == pan
 
 
-@pytest.mark.parametrize("body", ["porta;pan=2", "porta;pan=-1.5", "porta;pan=sinistra"])
+@pytest.mark.parametrize("body, pan", [
+    ("porta;pan=sinistra", -0.6), ("porta;pan=sinistra3", -1.0), ("porta;pan=Gauche 1", -0.3), ("porta;pan=left2", -0.6),
+    ("porta;pan=destra", 0.6), ("porta;pan=droite3", 1.0), ("porta;pan=right1", 0.3),
+    ("porta;pan=centro", 0.0), ("porta;pan=centre", 0.0), ("porta;pan=center", 0.0),
+])
+def test_sfx_pan_words(body, pan):
+    """The same directions, and the same levels, as among the audio effects of the voices."""
+    _, options = parse_sound_tag(body, "sfx")
+    assert options["pan"] == pytest.approx(pan)
+
+
+@pytest.mark.parametrize("body", ["porta;pan=2", "porta;pan=-1.5", "porta;pan=eco", "porta;pan=sinistra4",
+                                  "porta;pan=sinistra+destra", "porta;pan=centro2", "porta;pan="])
 def test_sfx_invalid_pan(body):
     with pytest.raises(ValueError, match="pan"):
         parse_sound_tag(body, "sfx")

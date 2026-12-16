@@ -598,7 +598,9 @@ A line containing only `[ambient:<name>]` starts a background sound, which is re
 - `fade=<seconds>` adds a fade-in and a fade-out of that length to the effect (at most half of its duration each). By default the effect is played as it is, with no fades.
 - `loudness=<dB>` (alias `l`) is added to the base loudness of the sound.
 - `pan=<position>` is where the effect comes from, from −1 (all left) to +1 (all right), as the `pan` of the voices:
-  `[sfx:porta;pan=-0.5]`. A mono sound is placed there; a stereo one keeps its image, with the balance moved towards
+  `[sfx:porta;pan=-0.5]`. It can also be a direction, as among the [audio effects](#audio-effects) of the voices:
+  `left`/`sinistra`/`gauche` or `right`/`destra`/`droite`, with a level from 1 to 3 (1 = a little, 2 = half way, the
+  default, 3 = all on one side), or `center`/`centro`/`centre`: `[sfx:porta;pan=sinistra3]`. A mono sound is placed there; a stereo one keeps its image, with the balance moved towards
   that side. It makes the output stereo. Without `pan` the sound is played as it is: a mono sound in the centre.
 - A line containing only sound effects and pauses needs no speaker.
 
