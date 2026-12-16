@@ -12,7 +12,7 @@ LLMTASK_OPTS=
 # can't be overridden there.
 DEMO_MODEL=claude-haiku-5-5
 
-.PHONY: test test-voices test-new-voices demo-grammarcheck demo-grammarcheck-registers demo-llmtask
+.PHONY: test test-voices test-new-voices demo-fx demo-grammarcheck demo-grammarcheck-registers demo-llmtask
 
 test:
 	source $(VENV)/bin/activate && pytest -s $(PYTEST_ARGS)
@@ -22,6 +22,19 @@ test-voices:
 
 test-new-voices:
 	source $(VENV)/bin/activate && pytest -s test/test_voices.py::test_voice --skip-rendered $(PYTEST_ARGS)
+
+# The audio effects on the voices, to be listened to: what to expect in test/fx/README.md. macOS voices.
+demo-fx:
+	mkdir -p build/demo-fx
+	./BookAssistant tts \
+		test/fx/fx-demo-it.txt \
+		$(patsubst %,--qwen3-clone-config %,$(sort $(VOICES))) \
+		--voices-config test/fx/fx-demo-voices.conf \
+		--language italian \
+		--subtitles \
+		--subtitle-speakers \
+		--format FLAC \
+		--output build/demo-fx/fx-demo-it.flac
 
 # Goals below require ANTHROPIC_API_KEY.
 

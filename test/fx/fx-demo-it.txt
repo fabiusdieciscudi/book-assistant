@@ -1,0 +1,85 @@
+Prova degli effetti sulla voce. Il narratore annuncia ogni prova; poi la stessa frase viene detta prima senza effetti, e poi con l'effetto.
+[pause:1]
+[scene:Telefono]
+Uno: il telefono, scritto nella riga al posto dell'istruzione.
+[beat:Senza effetti]
+[Claire]: Pronto? Sono Claire. Mi senti bene?
+[beat:telefono]
+[Claire, telefono]: Pronto? Sono Claire. Mi senti bene?
+Lo stesso effetto con il nome inglese, e poi con quello francese, in maiuscolo: devono suonare identici.
+[beat:phone]
+[Claire, phone]: Pronto? Sono Claire. Mi senti bene?
+[beat:TÉLÉPHONE]
+[Claire, TÉLÉPHONE]: Pronto? Sono Claire. Mi senti bene?
+[pause:1]
+[scene:Ricetrasmittente]
+Due: la ricetrasmittente. Banda stretta, distorsione, fruscio, e uno scatto all'inizio e alla fine.
+[beat:Senza effetti]
+[Honorat]: Qui pattuglia due. Siamo in posizione, passo.
+[beat:ricetrasmittente]
+[Honorat, ricetrasmittente]: Qui pattuglia due. Siamo in posizione, passo.
+[pause:1]
+[scene:Eco]
+Tre: l'eco, in tre livelli. Una grande stanza, un cortile, una valle.
+[beat:Senza effetti]
+[Claire]: C'è qualcuno?
+[beat:eco1]
+[Claire, eco1]: C'è qualcuno?
+[pause:2]
+[beat:eco2]
+[Claire, eco2]: C'è qualcuno?
+[pause:2]
+[beat:eco3]
+[Claire, eco3]: C'è qualcuno?
+[pause:3]
+Senza livello vale il due: questa riga deve suonare come quella con l'eco due.
+[beat:eco]
+[Claire, eco]: C'è qualcuno?
+[pause:2]
+[scene:Riverbero]
+Quattro: il riverbero, in tre livelli. Una stanza, una sala, una chiesa.
+[beat:Senza effetti]
+[Honorat]: Fratelli, siamo qui riuniti.
+[beat:riverbero1]
+[Honorat, riverbero1]: Fratelli, siamo qui riuniti.
+[pause:2]
+[beat:riverbero2]
+[Honorat, riverbero2]: Fratelli, siamo qui riuniti.
+[pause:2]
+[beat:riverbero3]
+[Honorat, riverbero3]: Fratelli, siamo qui riuniti.
+[pause:3]
+[scene:Coda sovrapposta]
+Cinque: la coda dell'eco e del riverbero non allunga l'audio, ma si sovrappone a quello che segue. Ora la chiesa, senza pausa dopo.
+[Honorat, riverbero3]: Fratelli, siamo qui riuniti.
+Questa frase parte subito, e la coda del riverbero le passa sotto.
+[pause:1]
+[scene:Catene]
+Sei: gli effetti si concatenano con il più, e l'ordine conta. Prima la radio e poi l'eco: si ripetono anche gli scatti.
+[beat:radio+eco1]
+[Honorat, radio+eco1]: Qui pattuglia due. Siamo in posizione, passo.
+[pause:2]
+Prima l'eco e poi la radio: anche le ripetizioni sono distorte, e lo scatto finale arriva dopo l'eco.
+[beat:eco1+radio]
+[Honorat, eco1+radio]: Qui pattuglia due. Siamo in posizione, passo.
+[pause:2]
+[scene:Effetti dalla configurazione]
+Sette: gli effetti dalla configurazione delle voci. Il centralino parla sempre al telefono.
+[beat:Centralino]
+[Centralino]: Centralino, buongiorno. Con chi desidera parlare?
+Il pilota parla sempre alla radio, con un'eco leggera.
+[beat:Pilota]
+[Pilota]: Torre, qui volo sette due. Chiedo istruzioni per l'atterraggio.
+Se la riga aggiunge un effetto, si applica dopo quelli della configurazione: ora la radio del pilota risuona in una chiesa.
+[beat:Pilota con riverbero3]
+[Pilota, riverbero3]: Torre, qui volo sette due. Chiedo istruzioni per l'atterraggio.
+[pause:3]
+[scene:Variante esplicita]
+Otto: una variante esplicita nella configurazione vince sull'effetto con lo stesso nome. Honorat al telefono non suona come un telefono, ma come una radio più lenta.
+[Honorat, telefono]: Qui pattuglia due. Siamo in posizione, passo.
+[pause:1]
+[scene:Effetto inesistente]
+Nove: un effetto che non esiste. Eco quattro non c'è: la riga esce senza effetti, e nel log compare un avviso.
+[Claire, eco4]: C'è qualcuno?
+[pause:1]
+Fine della prova.
