@@ -12,7 +12,7 @@ LLMTASK_OPTS=
 # can't be overridden there.
 DEMO_MODEL=claude-haiku-5-5
 
-.PHONY: test test-voices test-new-voices demo-fx demo-grammarcheck demo-grammarcheck-registers demo-llmtask
+.PHONY: test test-voices test-new-voices demo-fx demo-positions demo-grammarcheck demo-grammarcheck-registers demo-llmtask
 
 test:
 	source $(VENV)/bin/activate && pytest -s $(PYTEST_ARGS)
@@ -35,6 +35,19 @@ demo-fx:
 		--subtitle-speakers \
 		--format FLAC \
 		--output build/demo-fx/fx-demo-it.flac
+
+# The positions of the voices in a dialogue, to be listened to in headphones.
+demo-positions:
+	mkdir -p build/demo-positions
+	./BookAssistant tts \
+		test/positions/positions-demo-it.txt \
+		$(patsubst %,--qwen3-clone-config %,$(sort $(VOICES))) \
+		--voices-config test/positions/positions-demo-voices.conf \
+		--language italian \
+		--subtitles \
+		--subtitle-speakers \
+		--format FLAC \
+		--output build/demo-positions/positions-demo-it.flac
 
 # Goals below require ANTHROPIC_API_KEY.
 

@@ -77,26 +77,26 @@ Pauses can also be placed anywhere in a line with the `[pause]` tag, which produ
 - The tag is case-insensitive; `[pause:1.5s]` and `[pause: 1.5]` are also accepted. A malformed tag (e.g. `[pause:abc]`) stops the run during validation, with the file name and line number.
 - Other bracketed text inside a line (e.g. `[laugh]`) is not interpreted and is passed to the TTS as it is.
 
-### Positions in a dialogue
+### Speaker positions
 
-A line containing only `[positions: …]` places the voices it lists, from left to right, until a new
-`[positions: …]` moves them again; it can be repeated anywhere, also inside a scene, when people move:
+A line containing only `[speaker-positions: …]` places the voices it lists, from left to right, until a new
+`[speaker-positions: …]` moves them again; it can be repeated anywhere, also inside a scene, when people move:
 
 ```
-[positions: Claire, Roberto]
+[speaker-positions: Claire, Roberto]
 [Claire]: Sei arrivato.
 [Roberto]: Appena ora.
-[positions: Claire, Honorat, Roberto]
+[speaker-positions: Claire, Honorat, Roberto]
 [Honorat]: Eccomi anch'io.
-[positions: Roberto=-0.2]
+[speaker-positions: Roberto=-0.2]
 [Roberto]: Mi avvicino.
 ```
 
 - The voices are spread evenly from −0.5 (left) to +0.5 (right), in the order written; a single voice goes in the
   centre. `name=<position>`, from −1 (all left) to +1 (all right), places a voice there instead.
-- Only the voices listed move: the others stay where they are. `[positions:]`, with no voices, puts all of them back
+- Only the voices listed move: the others stay where they are. `[speaker-positions:]`, with no voices, puts all of them back
   as in the voices config.
-- A voice that isn't placed by any `[positions: …]` uses the `pan` of the voices config, or the centre. A direction
+- A voice that isn't placed by any `[speaker-positions: …]` uses the `pan` of the voices config, or the centre. A direction
   among the effects of a line wins over both (e.g. `[Roberto, centro]:` for that line only).
 - The names are those of the speaker tags; a line with an instruct (`[Claire, telefono]:`) uses Claire's position.
 - The tag must be alone on its line, and its voices must exist: otherwise the run stops during validation.
@@ -255,7 +255,7 @@ Honorat:    Qwen3:039M;temp=0.7;top_p=0.9
 - They override the session-wide `--qwen3-params` values for that speaker only; the other parameters keep the session values.
 - `speed`, `fx` (see [Audio effects](#audio-effects)), `loudness` and `pan` work with every voice, because BookAssistant applies them after generation. All the other keys are Qwen3 sampling parameters and are rejected for non-Qwen3 voices.
 - `loudness` (short form `l`) is a volume correction in dB, applied before the effects: `l=-4.5` lowers the voice by 4.5 dB (about 60% of the amplitude), `loudness=+3dB` raises it by 3 dB. Accepted range: −40 to +20 dB. If a positive value makes the audio clip, a warning is shown and the peaks are clipped.
-- `pan` is where the voice comes from, from −1 (all left) to +1 (all right): `pan=-0.5` puts the speaker half to the left in all their lines. It makes the output stereo (see [Ambience and sound effects](#ambience-and-sound-effects)); `[positions: …]` in the text (see [Positions in a dialogue](#positions-in-a-dialogue)) and a direction among the effects of a line win over it (e.g. `[Claire, centro]:`).
+- `pan` is where the voice comes from, from −1 (all left) to +1 (all right): `pan=-0.5` puts the speaker half to the left in all their lines. It makes the output stereo (see [Ambience and sound effects](#ambience-and-sound-effects)); `[speaker-positions: …]` in the text (see [Speaker positions](#speaker-positions)) and a direction among the effects of a line win over it (e.g. `[Claire, centro]:`).
 
   To compute it, measure the integrated loudness of a sample generated with each voice, e.g. `ffmpeg -nostats -i sample.wav -af ebur128=peak=true -f null -`, then use *target − measured*, where the target is the level you want all voices to have (e.g. −21 LUFS).
 - A speaker+instruct variant (`Virgilio.grave`) can carry its own parameters.
@@ -284,7 +284,7 @@ Claire.telefono:  Qwen3:F-eA-pN-tG-vS-008;speed=0.9;fx=telefono
 - Names are case-insensitive, and accents, spaces and dashes are optional (`altra stanza`, `altrastanza`); `echo`, `reverb`, `left` and `right` without a level mean level 2, `otherroom` level 1.
 - The key can also be written as `effect`, `effetto` or `effet`.
 - Effects work with every voice, not only Qwen3, and are applied after `speed`.
-- The directions (`left`, `right`, `center`) are applied after all the other effects, wherever they are in the chain, and make the output stereo; if there are several, the last one counts. They win over the `pan` of the speaker and over `[positions: …]`: `[Claire, altra stanza+sinistra]:` is Claire from another room on the left.
+- The directions (`left`, `right`, `center`) are applied after all the other effects, wherever they are in the chain, and make the output stereo; if there are several, the last one counts. They win over the `pan` of the speaker and over `[speaker-positions: …]`: `[Claire, altra stanza+sinistra]:` is Claire from another room on the left.
 - Echo and reverb tails don't make the output longer: they are mixed over the pause that follows the line.
 - An effect can also be used for single lines, by putting its name (or a chain like `radio+eco1`) in place of the instruct: `[Claire, telefono]:` renders Claire's voice, with her own parameters, through the phone. No voices config entry is needed; the line is rendered with the `default` instruct, and any effect already set for Claire is applied first.
 - If an explicit speaker+instruct variant exists (e.g. `Claire.telefono` in the voices config), it takes precedence and is used as it is.

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: © 2026-present Fabius Dieciscudi
 # SPDX-License-Identifier: MIT
 
-"""Tests for [positions:…], the positions of the voices in a dialogue. No voice is loaded."""
+"""Tests for [speaker-positions:…], the positions of the voices in a dialogue. No voice is loaded."""
 
 import math
 
@@ -74,40 +74,40 @@ def render(monkeypatch, tmp_path):
 
 
 def test_positions_until_a_new_order(render):
-    assert render("[positions: Claire, Roberto]\n"
+    assert render("[speaker-positions: Claire, Roberto]\n"
                   "[Claire]: Uno.\n"
                   "[Roberto]: Due.\n"
                   "Il narratore.\n"
                   "[Honorat]: Tre.\n"                               # not listed: as in the voices config
-                  "[positions: Roberto=-0.2]\n"                     # in the same scene: only Roberto moves
+                  "[speaker-positions: Roberto=-0.2]\n"                     # in the same scene: only Roberto moves
                   "[Roberto]: Quattro.\n"
                   "[Claire]: Cinque.\n") == [-0.5, 0.5, 0.0, 0.8, -0.2, -0.5]
 
 
 def test_positions_win_over_the_voices_config(render):
-    assert render("[positions: Honorat, Claire]\n[Honorat]: Uno.\n") == [-0.5]
-    assert render("[positions: Honorat]\n[Honorat]: Uno.\n") == [0.0]           # alone: in the centre
+    assert render("[speaker-positions: Honorat, Claire]\n[Honorat]: Uno.\n") == [-0.5]
+    assert render("[speaker-positions: Honorat]\n[Honorat]: Uno.\n") == [0.0]           # alone: in the centre
 
 
 def test_the_line_wins_over_positions(render):
-    assert render("[positions: Claire, Roberto]\n[Claire, destra3]: Uno.\n[Claire, centro]: Due.\n") == [1.0, 0.0]
+    assert render("[speaker-positions: Claire, Roberto]\n[Claire, destra3]: Uno.\n[Claire, centro]: Due.\n") == [1.0, 0.0]
 
 
 def test_empty_positions_reset(render):
-    assert render("[positions: Claire, Honorat]\n[positions:]\n[Claire]: Uno.\n[Honorat]: Due.\n") == [0.0, 0.8]
+    assert render("[speaker-positions: Claire, Honorat]\n[speaker-positions:]\n[Claire]: Uno.\n[Honorat]: Due.\n") == [0.0, 0.8]
 
 
 def test_scenes_dont_reset_positions(render):
-    assert render("[scene:Uno]\n[positions: Claire, Roberto]\n[scene:Due]\n[Claire]: Uno.\n") == [-0.5]
+    assert render("[scene:Uno]\n[speaker-positions: Claire, Roberto]\n[scene:Due]\n[Claire]: Uno.\n") == [-0.5]
 
 
 def test_variants_use_the_position_of_the_speaker(render, tmp_path):
-    assert render("[positions: Claire, Roberto]\n[Claire, telefono]: Uno.\n") == [-0.5]
+    assert render("[speaker-positions: Claire, Roberto]\n[Claire, telefono]: Uno.\n") == [-0.5]
 
 
 @pytest.mark.parametrize("text, message", [
-    ("[positions: Nessuno]\n",                      "unknown speaker 'Nessuno'"),
-    ("Disse: [positions: Claire] ciao.\n",          "must be alone on its line"),
+    ("[speaker-positions: Nessuno]\n",                      "unknown speaker 'Nessuno'"),
+    ("Disse: [speaker-positions: Claire] ciao.\n",          "must be alone on its line"),
 ])
 def test_invalid_positions_in_text(render, text, message):
     with pytest.raises(ValueError, match=message):
