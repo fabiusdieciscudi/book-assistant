@@ -1,7 +1,8 @@
-"""Simple post-processing audio effects for speech: telephone, radio, echo and reverb.
+"""Simple post-processing audio effects for speech: telephone, radio, echo, reverb and a voice from another room.
 
 Effects are named in English, Italian or French (accents and case don't matter), and
-echo and reverb take an optional level from 1 to 3 (default 2), e.g. ``eco1``, ``reverb3``.
+echo, reverb and other room take an optional level from 1 to 3 (default 2 for echo and reverb,
+1 for other room), e.g. ``eco1``, ``reverb3``, ``altrastanza2``.
 """
 import math
 import re
@@ -14,9 +15,11 @@ _SYNONYMS: dict[str, set[str]] = {
     "radio":  {"radio", "transmitter", "walkietalkie", "trasmittente", "ricetrasmittente", "emetteur"},  # FR: émetteur
     "echo":   {"echo", "eco"},                                                        # FR: écho
     "reverb": {"reverb", "reverberation", "riverbero", "reverbero"},                  # FR: réverbération
+    "otherroom": {"otherroom", "nextroom", "altrastanza", "stanzaaccanto",            # FR: autre pièce, pièce voisine
+                  "autrepiece", "piecevoisine"},
 }
-_LEVELLED = {"echo", "reverb"}
-_DEFAULT_LEVEL = 2
+_DEFAULT_LEVELS = {"echo": 2, "reverb": 2, "otherroom": 1}      # the effects with levels, and the level without a number
+_LEVELLED = set(_DEFAULT_LEVELS)
 _EFFECT_BY_NAME = {name: effect for effect, names in _SYNONYMS.items() for name in names}
 
 _ECHO_LEVELS = {        # delay (s), feedback, wet mix
@@ -29,6 +32,18 @@ _REVERB_LEVELS = {      # RT60 (s), pre-delay (s), wet mix
     2: (1.2, 0.020, 0.30),
     3: (2.5, 0.030, 0.40),
 }
+# A voice from another room: what changes it is the obstacle in between, which absorbs the high frequencies more
+# than the low ones, and lowers the volume. No reverb: the voice must sound farther, not in a bigger room.
+# A voice from another room. Not a band-pass, which is what a phone is: a wall or a door has no band edges, it lets
+# the low frequencies through and absorbs more and more going up, about 6 dB per octave (the mass law); so a
+# first-order low-pass, with no high-pass. And the voice isn't heard directly, but after bouncing off the walls: a few
+# reflections in the first milliseconds, which colour it, with no reverb tail.
+_OTHER_ROOM_LEVELS = {  # corner of the 6 dB/octave slope (Hz), volume (dB, on the RMS of the input)
+    1: (1500, -4.0),        # door open
+    2: (700, -7.0),         # door ajar, or a thin wall
+    3: (300, -10.0),        # door closed
+}
+_OTHER_ROOM_REFLECTIONS = ((0.0053, 0.45), (0.0097, 0.35), (0.0141, 0.25), (0.0219, 0.15))     # (delay (s), gain)
 
 
 def _normalized_name(name: str) -> str:
@@ -56,7 +71,7 @@ def parse_effects(spec: str) -> list[tuple[str, int]]:
             raise ValueError(f"unknown effect '{raw.strip()}'. Valid: {valid} (also in Italian and French)")
         if level and effect not in _LEVELLED:
             raise ValueError(f"effect '{raw.strip()}' has no levels")
-        effects.append((effect, int(level) if level else (_DEFAULT_LEVEL if effect in _LEVELLED else 0)))
+        effects.append((effect, int(level) if level else _DEFAULT_LEVELS.get(effect, 0)))
     if not effects:
         raise ValueError("no effect specified")
     return effects
@@ -84,6 +99,8 @@ def apply_effects(audio: np.ndarray, sample_rate: int, effects: list[tuple[str, 
             out = _echo(out, sample_rate, *_ECHO_LEVELS[level])
         elif effect == "reverb":
             out = _reverb(out, sample_rate, *_REVERB_LEVELS[level])
+        elif effect == "otherroom":
+            out = _other_room(out, sample_rate, *_OTHER_ROOM_LEVELS[level])
     peak = float(np.max(np.abs(out)))
     if peak > 0.99:
         out = out * (0.99 / peak)
@@ -169,3 +186,17 @@ def _reverb(x: np.ndarray, sample_rate: int, rt60: float, pre_delay: float, mix:
     out = wet * mix
     out[:len(x)] += x * (1.0 - mix * 0.5)
     return out
+
+
+def _other_room(x: np.ndarray, sample_rate: int, corner: float, gain_db: float) -> np.ndarray:
+    """A voice from another room (see _OTHER_ROOM_LEVELS): a few early reflections, a 6 dB/octave slope from *corner*
+    upwards, and a volume *gain_db* below that of the input. The output is as long as the input: the reflections end
+    within a few tens of milliseconds, so there's no tail."""
+    from scipy.signal import butter, sosfilt
+    y = x.astype(np.float32, copy=True)
+    for delay, gain in _OTHER_ROOM_REFLECTIONS:
+        n = int(delay * sample_rate)
+        if n < len(x):
+            y[n:] += gain * x[:len(x) - n]
+    y = sosfilt(butter(1, min(corner, 0.45 * sample_rate), btype="lowpass", fs=sample_rate, output="sos"), y)
+    return (y * (_rms(x) / (_rms(y) or 1.0) * 10 ** (gain_db / 20))).astype(np.float32)

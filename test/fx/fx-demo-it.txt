@@ -82,4 +82,21 @@ Otto: una variante esplicita nella configurazione vince sull'effetto con lo stes
 Nove: un effetto che non esiste. Eco quattro non c'è: la riga esce senza effetti, e nel log compare un avviso.
 [Claire, eco4]: C'è qualcuno?
 [pause:1]
+[scene:Altra stanza]
+Dieci: una voce dall'altra stanza, in tre livelli. La porta aperta, socchiusa, chiusa: ogni volta più bassa e più ovattata.
+[beat:Senza effetti]
+[Claire]: Sei in casa? Vieni a vedere!
+[beat:altra stanza1]
+[Claire, altra stanza1]: Sei in casa? Vieni a vedere!
+[pause:1]
+[beat:altra stanza2]
+[Claire, altra stanza2]: Sei in casa? Vieni a vedere!
+[pause:1]
+[beat:altra stanza3]
+[Claire, altra stanza3]: Sei in casa? Vieni a vedere!
+[pause:1]
+Senza livello vale l'uno: questa riga deve suonare come quella con la porta aperta.
+[beat:altra stanza]
+[Claire, altra stanza]: Sei in casa? Vieni a vedere!
+[pause:1]
 Fine della prova.

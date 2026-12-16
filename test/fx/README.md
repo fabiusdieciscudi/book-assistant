@@ -30,5 +30,7 @@ What to listen for:
 | 48      | `[Pilota, riverbero3]`                 | The pilot's radio and echo, then the church reverb: the effects of the line come after those of the config. |
 | 51      | `[Honorat, telefono]` with an `Honorat.telefono` variant | Not a phone: a slower radio, as in the variant, which wins over the effect. |
 | 54      | `[Claire, eco4]`                       | No effect: there's no level 4. The log shows a warning for line 54 (also with `--dry-run`). |
+| 57–62   | `altra stanza1`, `altra stanza2`, `altra stanza3` | From another room, with the door open, ajar, closed: each level quieter and more muffled; no reverb. |
+| 65      | `altra stanza`                         | The same as line 58 (`altra stanza1`).                                   |
 
 The log shows, at each change of speaker, the effects applied, e.g. `instruct: eco1+radio (as effect), params: fx=echo1+radio`.
