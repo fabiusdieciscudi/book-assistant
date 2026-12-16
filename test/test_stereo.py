@@ -121,3 +121,62 @@ def test_process_text(command, params, expected):
         left, right = (float(np.sum(voice[:, c] ** 2)) for c in (0, 1))
         angle = (expected + 1) * math.pi / 4
         assert right / (left + right) == pytest.approx(math.sin(angle) ** 2, abs=1e-3)
+
+
+# Sound effects
+
+from book_assistant.tts.Sounds import Sfx, parse_sound_tag
+from book_assistant.tts.TTSCommand import _Tail
+
+
+@pytest.mark.parametrize("body, pan", [("porta;pan=-0.5", -0.5), ("porta;overlay;pan=1", 1.0), ("porta", None)])
+def test_sfx_pan_option(body, pan):
+    _, options = parse_sound_tag(body, "sfx")
+    assert options.get("pan") == pan
+
+
+@pytest.mark.parametrize("body", ["porta;pan=2", "porta;pan=-1.5", "porta;pan=sinistra"])
+def test_sfx_invalid_pan(body):
+    with pytest.raises(ValueError, match="pan"):
+        parse_sound_tag(body, "sfx")
+
+
+def test_ambient_has_no_pan():
+    with pytest.raises(ValueError, match="unknown option"):
+        parse_sound_tag("pioggia;pan=-0.5", "ambient")
+
+
+def test_stereo_sound_keeps_its_image():
+    """A stereo sound isn't made mono: its balance moves."""
+    left_only = np.column_stack((_tone(), np.zeros(len(_tone()), dtype=np.float32)))
+    assert np.allclose(panned(left_only, 0.0), left_only, atol=1e-6)            # the centre: as it is
+    moved = panned(left_only, 1.0)                                             # all right: the left channel goes
+    assert np.allclose(moved, 0, atol=1e-6)
+    both = np.column_stack((_tone(), 0.5 * _tone()))
+    towards_right = panned(both, 0.5)
+    assert towards_right[:, 1].max() / towards_right[:, 0].max() > 0.5         # the right channel weighs more
+
+
+class _FakeLibrary:
+    def __init__(self, sound: np.ndarray):
+        self._sound = sound
+
+    def get(self, name: str, sample_rate: int, loudness: float = 0.0) -> np.ndarray:
+        return self._sound
+
+
+@pytest.mark.parametrize("overlay", [False, True])
+def test_sfx_is_placed(command, overlay):
+    command._sounds = _FakeLibrary(_tone())
+    waveforms = []
+    command._append_part(Sfx("porta", overlay=overlay, pan=-1.0), waveforms)
+    sound = waveforms[0].samples if overlay else waveforms[0]
+    assert isinstance(waveforms[0], _Tail) == overlay
+    assert sound.shape[1] == 2 and np.allclose(sound[:, 1], 0, atol=1e-6)    # all left
+
+
+def test_sfx_without_pan_is_as_it_is(command):
+    command._sounds = _FakeLibrary(_tone())
+    waveforms = []
+    command._append_part(Sfx("porta"), waveforms)
+    assert waveforms[0].ndim == 1

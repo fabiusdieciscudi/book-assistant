@@ -127,16 +127,24 @@ def pan_of(effects: list[tuple[str, int]]) -> float | None:
     return pan
 
 
-def panned(audio: np.ndarray, pan: float) -> np.ndarray:
-    """Places a mono waveform at *pan*, from -1 (left) to +1 (right), as stereo.
+def pan_gains(pan: float) -> np.ndarray:
+    """The gains of the left and right channels for *pan*, from -1 (left) to +1 (right).
 
-    Constant power, scaled so that the centre is the same signal in both channels, as the mono voices are when the
-    output is stereo: moving a voice doesn't change how loud it sounds. A hard pan raises one channel by 3 dB, so the
-    peaks are limited as in :func:`apply_effects`.
+    Constant power, scaled so that the centre is 1 in both channels, as the mono voices are when the output is stereo:
+    moving a sound doesn't change how loud it sounds. A hard pan raises one channel by 3 dB.
     """
     angle = (max(-1.0, min(1.0, pan)) + 1) * math.pi / 4
-    gains = np.array([math.cos(angle), math.sin(angle)], dtype=np.float32) * np.float32(math.sqrt(2))
-    out = audio.astype(np.float32)[:, None] * gains
+    return np.array([math.cos(angle), math.sin(angle)], dtype=np.float32) * np.float32(math.sqrt(2))
+
+
+def panned(audio: np.ndarray, pan: float) -> np.ndarray:
+    """Places a waveform at *pan*, from -1 (left) to +1 (right), as stereo (see :func:`pan_gains`).
+
+    A mono waveform is placed there; a stereo one keeps its image, with the balance moved (each channel scaled by its
+    gain). The peaks are limited as in :func:`apply_effects`.
+    """
+    gains = pan_gains(pan)
+    out = audio.astype(np.float32) * gains if audio.ndim == 2 else audio.astype(np.float32)[:, None] * gains
     peak = float(np.max(np.abs(out))) if out.size else 0.0
     if peak > 0.99:
         out = out * (0.99 / peak)

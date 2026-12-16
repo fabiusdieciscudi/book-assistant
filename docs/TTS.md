@@ -524,7 +524,7 @@ FS.98765:   freesound/98765-door-knock.wav
 - The voices are mono, so the output starts as mono. If a stereo sound is used (as an effect or as an ambience),
   the whole output becomes stereo, with the voices in the centre (the same signal in both channels), and a warning
   names the first stereo sound. It also becomes stereo when a voice is placed to one side, with `pan` or a direction
-  among the effects (see [Audio effects](#audio-effects)); the log says so. In MP3 this costs very little: two identical channels take about as much as one.
+  among the effects (see [Audio effects](#audio-effects)), or a sound effect with `pan`; the log says so. In MP3 this costs very little: two identical channels take about as much as one.
 - A relative path is resolved against the folder of the config file.
 
 The **sounds config** (`--sounds-config`, like the voices config) maps the names used in the text to a mnemonic, with optional parameters:
@@ -572,6 +572,9 @@ A line containing only `[ambient:<name>]` starts a background sound, which is re
 - `delay=<seconds>` starts the effect that many seconds after the point of the tag: in sequence the narration waits in silence for the delay too, with `overlay` the effect starts that far into what follows.
 - `fade=<seconds>` adds a fade-in and a fade-out of that length to the effect (at most half of its duration each). By default the effect is played as it is, with no fades.
 - `loudness=<dB>` (alias `l`) is added to the base loudness of the sound.
+- `pan=<position>` is where the effect comes from, from −1 (all left) to +1 (all right), as the `pan` of the voices:
+  `[sfx:porta;pan=-0.5]`. A mono sound is placed there; a stereo one keeps its image, with the balance moved towards
+  that side. It makes the output stereo. Without `pan` the sound is played as it is: a mono sound in the centre.
 - A line containing only sound effects and pauses needs no speaker.
 
 ### Selecting part of a sound

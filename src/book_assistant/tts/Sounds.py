@@ -46,6 +46,7 @@ class Sfx:
     cut: float = 0.0                # seconds dropped at the end of the sound
     duration: float | None = None   # seconds kept (after skip), None for all
     delay: float = 0.0              # seconds of silence before the sound
+    pan: float | None = None        # where it comes from, from -1 (left) to +1 (right); None for as it is
 
 
 @dataclass(frozen=True)
@@ -111,8 +112,16 @@ def parse_sound_tag(body: str, kind: str) -> tuple[str, dict]:
             options["repeat"] = flag == "on"
         elif key == "overlay" and kind == "sfx":
             options["overlay"] = (value.strip().lower() not in ("false", "no", "0")) if sep else True
+        elif key == "pan" and sep and kind == "sfx":
+            try:
+                pan = float(value)
+            except ValueError:
+                raise ValueError(f"sfx '{name}': invalid pan '{value}': expected a number from -1 (left) to +1 (right)") from None
+            if not -1.0 <= pan <= 1.0:
+                raise ValueError(f"sfx '{name}': pan must be from -1 (left) to +1 (right), not {pan:g}")
+            options["pan"] = pan
         else:
-            valid = ("cut,delay,duration,fade,loudness,l,overlay,skip" if kind == "sfx"
+            valid = ("cut,delay,duration,fade,loudness,l,overlay,pan,skip" if kind == "sfx"
                      else "cut,delay,duration,fade,loudness,l,repeat,skip")
             raise ValueError(f"{kind} '{name}': unknown option '{item}' - valid values: {valid}")
     return name, options

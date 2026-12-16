@@ -255,7 +255,7 @@ def _split_pauses(text: str) -> list[str | float | None | Sfx]:
             name, options = parse_sound_tag(body[1:], "sfx")
             parts.append(Sfx(name, options.get("overlay", False), options.get("loudness", 0.0), options.get("fade", 0.0),
                              options.get("skip", 0.0), options.get("cut", 0.0), options.get("duration"),
-                             options.get("delay", 0.0)))
+                             options.get("delay", 0.0), options.get("pan")))
         elif not argument.strip():
             parts.append(None)
         else:
@@ -815,6 +815,8 @@ class TTSCommand(CommandBase):
             sound = trimmed(self._sounds.get(part.name, self._sample_rate, part.loudness),
                             part.skip, part.cut, part.duration, self._sample_rate)
             sound = delayed(faded(sound, part.fade, self._sample_rate), part.delay, self._sample_rate)
+            if part.pan:
+                sound = panned(sound, part.pan)
             waveforms.append(_Tail(sound) if part.overlay else sound)
         else:
             waveforms.append(self._silence(self._pause_silence_duration if part is None else part))
@@ -833,7 +835,8 @@ class TTSCommand(CommandBase):
                     + (f" skip {part.skip:g} sec" if part.skip else "")
                     + (f" cut {part.cut:g} sec" if part.cut else "")
                     + (f" duration {part.duration:g} sec" if part.duration is not None else "")
-                    + (f" delay {part.delay:g} sec" if part.delay else ""))
+                    + (f" delay {part.delay:g} sec" if part.delay else "")
+                    + (f" pan {part.pan:+g}" if part.pan else ""))
         return f"pause {self._pause_silence_duration if part is None else part} sec"
 
     def _render_segment(self, tts: AbstractTTS, text: str, instruct: str,
@@ -1083,6 +1086,9 @@ class TTSCommand(CommandBase):
                             check_sound(self._sounds, part.name, part.skip, part.cut, f"{file_name}, line {l}")
                         if isinstance(part, Sfx) and not dry_run:
                             self._check_stereo(part.name, file_name, l)
+                            if part.pan and not self._stereo:
+                                self._stereo = True
+                                log(f"{file_name}, line {l}: sound '{part.name}' is panned: the output will be stereo")
                     line = _normalized_pauses(line)
 
                     # A line with only pause and sound effect tags needs no voice.
