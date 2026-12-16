@@ -409,6 +409,8 @@ class TTSCommand(CommandBase):
         parser.add_argument("--timestamps",                   default=None,                  help="Write the position of each line in the audio to this file (Audacity label format)")
         parser.add_argument("--subtitles",          action="store_true", default=False,     help="Embed the lines as LRC subtitles in the LYRICS tag (FLAC output only)")
         parser.add_argument("--subtitle-speakers",  action="store_true", default=False,     help="Prepend the speaker's name, as (name), to the subtitles (requires --subtitles)")
+        parser.add_argument("--speaker-name-patches",         default=None, action="append",
+                            help="Speaker names in the subtitles (name: name to show), e.g. translated (requires --subtitle-speakers)")
         parser.add_argument("--paragraph-pause",    type=float, default=0.1,
                             help="Silence in seconds between a paragraph (a line) and the next one (default: 0.1)")
         parser.add_argument("--retries",            type=int,   default=CheckParams.retries,
@@ -455,6 +457,7 @@ class TTSCommand(CommandBase):
                     timestamps=args.timestamps,
                     subtitles=args.subtitles,
                     subtitle_speakers=args.subtitle_speakers,
+                    speaker_name_patches=args.speaker_name_patches,
                     paragraph_pause=args.paragraph_pause,
                     language=args.language or DEFAULT_LANGUAGE,
                     check_params=CheckParams(retries=args.retries,
@@ -511,6 +514,7 @@ class TTSCommand(CommandBase):
                timestamps=None,
                subtitles=False,
                subtitle_speakers=False,
+               speaker_name_patches=None,
                paragraph_pause=0.1,
                language=DEFAULT_LANGUAGE,
                check_params: CheckParams = CheckParams(),
@@ -559,8 +563,11 @@ class TTSCommand(CommandBase):
             raise ValueError(f"--subtitles requires --format FLAC, not {self._format}")
         if subtitle_speakers and not subtitles:
             raise ValueError("--subtitle-speakers requires --subtitles")
+        if speaker_name_patches and not subtitle_speakers:
+            raise ValueError("--speaker-name-patches requires --subtitle-speakers")
         self._subtitles           = subtitles
         self._subtitle_speakers   = subtitle_speakers
+        self._speaker_name_patches_map = read_dict(speaker_name_patches) if speaker_name_patches else {}
         self._compression_level   = compression_level
         self._dry_run             = dry_run
 
@@ -570,6 +577,7 @@ class TTSCommand(CommandBase):
         _dump_config("Voice config",       raw_voice_map)
         _dump_config("Instruct config",    self._instruct_map)
         _dump_config("Word patches",       self._word_patches_map)
+        _dump_config("Speaker name patches", self._speaker_name_patches_map)
         _dump_config("Qwen3 clone map",    qwen3_clone_map)
         _dump_config("Qwen3 model map",    qwen3_model_map)
         _dump_config("Sound files",        self._sounds.files_as_dict())
@@ -699,15 +707,19 @@ class TTSCommand(CommandBase):
                 case _:
                     warning(f"{len(chapters)} scenes and beats found, but chapters are only written in FLAC and MP3 output")
         if self._subtitles and self._labels:
-            lines = self._labels
-            if self._subtitle_speakers:
-                # Round brackets, since in LRC a text starting with [ is taken as a further timestamp
-                lines = [(start, end, f"({name}) {text}" if name else text)
-                         for (start, end, text), name in zip(self._labels, self._label_speakers)]
-            data = with_lyrics(data, lines)
+            data = with_lyrics(data, self._subtitle_lines())
             log(f"Subtitles: {len(self._labels)} lines written to the FLAC LYRICS tag, in the LRC format")
         output.write(data)
         output.flush()
+
+    def _subtitle_lines(self) -> list[tuple[float, float, str]]:
+        """The subtitles: the labels, with the speaker's name before the text if requested, as patched by
+        --speaker-name-patches (a name without a patch is shown as it is)."""
+        if not self._subtitle_speakers:
+            return self._labels
+        # Round brackets, since in LRC a text starting with [ is taken as a further timestamp
+        return [(start, end, f"({self._speaker_name_patches_map.get(name, name)}) {text}" if name else text)
+                for (start, end, text), name in zip(self._labels, self._label_speakers)]
 
     def _process_text(self, tts: AbstractTTS, sentence: str, instruct: str, waveforms: list[Any],
                       voice_params: dict[str, Any] | None = None) -> None:
