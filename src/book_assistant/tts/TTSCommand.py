@@ -22,7 +22,7 @@ from .MacOSTTS import MacOSTTS
 from .PiperTTS import PiperTTS
 from .SibiliaTTS import SibiliaTTS
 from .Qwen3TTS import Qwen3TTS
-from .AudioEffects import parse_effects, apply_effects
+from .AudioEffects import parse_effects, apply_effects, pan_of, panned
 from .Id3Chapters import chapters_tag
 from .FlacChapters import with_chapters, with_lyrics
 from .Sounds import SoundLibrary, Sfx, Ambient, parse_sound_tag, mix_ambience, faded, trimmed, delayed, check_sound, is_stereo, as_stereo, DEFAULT_FADE
@@ -40,6 +40,9 @@ _MARK_ANY_PATTERN  = re.compile(r'\[\s*(scene|beat)\b', re.IGNORECASE)
 _PAUSE_TAG_PATTERN = re.compile(r'\[\s*(pause|sfx)\b([^\]]*)\]', re.IGNORECASE)
 # Ambience tag, alone on a line: [ambient:<name>;loudness=…;fade=…] or [ambient:off].
 _AMBIENT_LINE_PATTERN = re.compile(r'^\[\s*ambient\s*:([^\]]*)\]$', re.IGNORECASE)
+_POSITIONS_LINE_PATTERN = re.compile(r'^\[\s*speaker-positions\s*:([^\]]*)\]$', re.IGNORECASE)
+_POSITIONS_ANY_PATTERN  = re.compile(r'\[\s*speaker-positions\b', re.IGNORECASE)
+_POSITIONS_SPREAD = 0.5     # the voices listed without a pan are spread evenly from -0.5 (left) to +0.5 (right)
 _AMBIENT_ANY_PATTERN  = re.compile(r'\[\s*ambient\b', re.IGNORECASE)
 _PAUSE_ARG_PATTERN = re.compile(r'^\s*:\s*(\d+(?:\.\d+)?)\s*s?\s*$')
 _CHAR_TRANSLATIONS = str.maketrans({"’": "'", "…": "...", '“': '"', '”': '"'})
@@ -102,11 +105,12 @@ _FLOAT_PARAMS = {"temperature", "top_p", "repetition_penalty",
 _ALL_PARAMS   = _INT_PARAMS | _FLOAT_PARAMS
 # Parameters that any voice accepts, because they are applied by BookAssistant itself
 # after generation. All the others are Qwen3 sampling parameters.
-_UNIVERSAL_PARAMS = {"speed", "fx", "loudness"}
+_UNIVERSAL_PARAMS = {"speed", "fx", "loudness", "pan"}
 _PARAM_ALIASES = {"temp": "temperature"}
 _LOUDNESS_KEYS = {"loudness", "l"}
 _LOUDNESS_RANGE = (-40.0, 20.0)
 _FX_KEYS = {"fx", "effect", "effects", "effetto", "effetti", "effet", "effets"}
+_PAN_KEYS = {"pan"}
 _VOICE_PARAMS_SEPARATOR = ";"
 
 
@@ -254,7 +258,7 @@ def _split_pauses(text: str) -> list[str | float | None | Sfx]:
             name, options = parse_sound_tag(body[1:], "sfx")
             parts.append(Sfx(name, options.get("overlay", False), options.get("loudness", 0.0), options.get("fade", 0.0),
                              options.get("skip", 0.0), options.get("cut", 0.0), options.get("duration"),
-                             options.get("delay", 0.0)))
+                             options.get("delay", 0.0), options.get("pan")))
         elif not argument.strip():
             parts.append(None)
         else:
@@ -371,6 +375,46 @@ def _format_voice_params(params: dict[str, Any]) -> str:
     return ", ".join(f"{key}={value(key, val)}" for key, val in params.items())
 
 
+def _parse_pan(val: str, context: str) -> float:
+    """Parses a position, from -1 (left) to +1 (right), e.g. ``-0.5``."""
+    try:
+        pan = float(val.strip())
+    except ValueError:
+        raise ValueError(f"{context}: pan must be a number from -1 (left) to +1 (right), not '{val.strip()}'") from None
+    if not -1.0 <= pan <= 1.0:
+        raise ValueError(f"{context}: pan must be from -1 (left) to +1 (right), not {pan:g}")
+    return pan
+
+
+def _parse_positions(body: str, context: str) -> dict[str, float]:
+    """Parses the body of a speaker-positions tag, e.g. ``Claire, Roberto=0.3, Honorat``.
+
+    The voices are spread evenly from left to right, in the order written (a single voice goes in the centre); an
+    explicit pan wins over the place the voice would get.
+
+    :param body:                    what follows ``speaker-positions:``
+    :param context:                 where the tag is, for error messages
+    :return:                        the position of each voice, from -1 (left) to +1 (right); empty for none
+    """
+    items = [item.strip() for item in body.split(",")]
+    if items == [""]:
+        return {}
+    names, explicit = [], {}
+    for item in items:
+        name, sep, value = (part.strip() for part in item.partition("="))
+        if not name:
+            raise ValueError(f"{context}: a voice without a name in the speaker-positions tag")
+        if name in names:
+            raise ValueError(f"{context}: voice '{name}' listed twice in the speaker-positions tag")
+        names.append(name)
+        if sep:
+            explicit[name] = _parse_pan(value, f"{context}, voice '{name}'")
+    count = len(names)
+    spread = {name: (0.0 if count == 1 else -_POSITIONS_SPREAD + 2 * _POSITIONS_SPREAD * i / (count - 1))
+              for i, name in enumerate(names)}
+    return {**spread, **explicit}
+
+
 def _parse_voice_spec(speaker: str, spec: str) -> tuple[str, dict[str, Any]]:
     """Splits a voices config value into the voice name and its per-voice parameters.
 
@@ -400,6 +444,9 @@ def _parse_voice_spec(speaker: str, spec: str) -> tuple[str, dict[str, Any]]:
                 params["fx"] = parse_effects(val)
             except ValueError as e:
                 raise ValueError(f"{context}: {e}") from None
+            continue
+        if key.lower() in _PAN_KEYS:
+            params["pan"] = _parse_pan(val, context)
             continue
         key = _PARAM_ALIASES.get(key, key)
         params[key] = _convert_param(key, val.strip(), context)
@@ -767,16 +814,25 @@ class TTSCommand(CommandBase):
             if isinstance(part, str):
                 chunk = self._render_segment(tts, part.strip(), instruct, voice_params)
                 if chunk.size > 0:
-                    effects = voice_params.get("fx")
+                    effects = voice_params.get("fx") or []
+                    # The last direction in the effects wins over the voice's pan (e.g. [Claire, centro]:)
+                    pan = pan_of(effects)
+                    if pan is None:
+                        pan = voice_params.get("pan")
+                    processed = chunk
                     if effects:
                         debug(f"Applying effects: {_format_voice_params({'fx': effects})}")
                         processed = apply_effects(chunk, self._sample_rate, effects)
-                        chunk, tail = processed[:len(chunk)], processed[len(chunk):]
-                        waveforms.append(chunk)
-                        if tail.size:
-                            waveforms.append(_Tail(tail))
-                    else:
-                        waveforms.append(chunk)
+                    if pan:
+                        debug(f"Applying pan {pan:+g}")
+                        processed = panned(processed, pan)
+                        if not self._stereo:
+                            self._stereo = True
+                            log("A voice is panned: the output will be stereo")
+                    chunk, tail = processed[:len(chunk)], processed[len(chunk):]
+                    waveforms.append(chunk)
+                    if tail.size:
+                        waveforms.append(_Tail(tail))
                     rendered = True
             else:
                 debug(f"Inline {self._describe_part(part)}")
@@ -794,6 +850,8 @@ class TTSCommand(CommandBase):
             sound = trimmed(self._sounds.get(part.name, self._sample_rate, part.loudness),
                             part.skip, part.cut, part.duration, self._sample_rate)
             sound = delayed(faded(sound, part.fade, self._sample_rate), part.delay, self._sample_rate)
+            if part.pan:
+                sound = panned(sound, part.pan)
             waveforms.append(_Tail(sound) if part.overlay else sound)
         else:
             waveforms.append(self._silence(self._pause_silence_duration if part is None else part))
@@ -812,7 +870,8 @@ class TTSCommand(CommandBase):
                     + (f" skip {part.skip:g} sec" if part.skip else "")
                     + (f" cut {part.cut:g} sec" if part.cut else "")
                     + (f" duration {part.duration:g} sec" if part.duration is not None else "")
-                    + (f" delay {part.delay:g} sec" if part.delay else ""))
+                    + (f" delay {part.delay:g} sec" if part.delay else "")
+                    + (f" pan {part.pan:+g}" if part.pan else ""))
         return f"pause {self._pause_silence_duration if part is None else part} sec"
 
     def _render_segment(self, tts: AbstractTTS, text: str, instruct: str,
@@ -984,6 +1043,7 @@ class TTSCommand(CommandBase):
         file_name = Path(input_file_path).name
         self._scene_number = 0
         self._beat_number = 0
+        self._positions: dict[str, float] = {}            # set by [speaker-positions:…], until a new one moves the voice
         if not dry_run:
             self._marks = []
             self._ambience = []
@@ -1050,6 +1110,21 @@ class TTSCommand(CommandBase):
                     if _AMBIENT_ANY_PATTERN.search(line):
                         raise ValueError(f"{file_name}, line {l}: an ambient tag must be alone on its line: {line}")
 
+                    positions = _POSITIONS_LINE_PATTERN.match(line)
+                    if positions:
+                        moved = _parse_positions(positions.group(1), f"{file_name}, line {l}")
+                        for name in moved:
+                            if name not in self._tts_name_by_speaker and name not in self._tts_by_name:
+                                raise ValueError(f"{file_name}, line {l}: unknown speaker '{name}' in the speaker-positions tag")
+                        # Only the voices listed move; an empty tag puts all of them back as in the voices config
+                        self._positions = {**self._positions, **moved} if moved else {}
+                        if not dry_run:
+                            log(f"{file_name}[ {l: >3}   ]: speaker positions: "
+                                + (", ".join(f"{name} {pan:+.2f}" for name, pan in moved.items()) or "as in the voices config"))
+                        continue
+                    if _POSITIONS_ANY_PATTERN.search(line):
+                        raise ValueError(f"{file_name}, line {l}: a speaker-positions tag must be alone on its line: {line}")
+
                     try:
                         parts = _split_pauses(line)
                     except ValueError as e:
@@ -1062,6 +1137,9 @@ class TTSCommand(CommandBase):
                             check_sound(self._sounds, part.name, part.skip, part.cut, f"{file_name}, line {l}")
                         if isinstance(part, Sfx) and not dry_run:
                             self._check_stereo(part.name, file_name, l)
+                            if part.pan and not self._stereo:
+                                self._stereo = True
+                                log(f"{file_name}, line {l}: sound '{part.name}' is panned: the output will be stereo")
                     line = _normalized_pauses(line)
 
                     # A line with only pause and sound effect tags needs no voice.
@@ -1086,6 +1164,7 @@ class TTSCommand(CommandBase):
                         speaker_name = None if speaker == "default" else speaker
                         instruct = match.group(2).strip() if match.lastindex >= 2 else "default"
                         line = _SPEAKER_PATTERN.sub('', line).strip()
+                    base_speaker = speaker                      # before a speaker+instruct variant replaces it
 
                     speaker_variant = f"{speaker}.{instruct}"
                     if speaker_variant in self._tts_name_by_speaker:
@@ -1101,6 +1180,8 @@ class TTSCommand(CommandBase):
 
                     tts = self._tts_by_name[tts_name]
                     voice_params = self._voice_params_by_speaker.get(speaker, {})
+                    if base_speaker in self._positions:         # [speaker-positions:…] wins over the pan of the voices config
+                        voice_params = {**voice_params, "pan": self._positions[base_speaker]}
                     tts_instruct = instruct
 
                     # An instruct naming effects (e.g. [Claire, telefono]:) applies them on the fly,

@@ -99,4 +99,32 @@ Senza livello vale l'uno: questa riga deve suonare come quella con la porta aper
 [beat:altra stanza]
 [Claire, altra stanza]: Sei in casa? Vieni a vedere!
 [pause:1]
+[scene:Direzione]
+Undici: la direzione. Finora tutte le voci erano al centro; ora la stessa frase si sposta verso sinistra, sempre di più, e poi a destra. Conviene ascoltare in cuffia.
+[beat:Al centro]
+[Claire]: Sono qui, mi senti?
+[beat:sinistra1]
+[Claire, sinistra1]: Sono qui, mi senti?
+[beat:sinistra2]
+[Claire, sinistra2]: Sono qui, mi senti?
+[beat:sinistra3]
+[Claire, sinistra3]: Sono qui, mi senti?
+[beat:destra]
+[Claire, destra]: Sono qui, mi senti?
+[pause:1]
+La vicina ha la sua posizione nella configurazione delle voci: parla sempre da sinistra.
+[beat:Vicina]
+[Vicina]: Buongiorno! Tutto bene di là?
+In questa riga, invece, la direzione è al centro, e vince sulla configurazione.
+[beat:Vicina al centro]
+[Vicina, centro]: Buongiorno! Tutto bene di là?
+[pause:1]
+La direzione si combina con gli altri effetti: ora Claire parla dall'altra stanza, che è sulla destra.
+[beat:altra stanza+destra]
+[Claire, altra stanza+destra]: Sei in casa? Vieni a vedere!
+[pause:1]
+E ora con l'eco, tutta a sinistra: anche le ripetizioni vengono da sinistra.
+[beat:eco+sinistra3]
+[Claire, eco+sinistra3]: C'è qualcuno?
+[pause:2]
 Fine della prova.

@@ -1,0 +1,38 @@
+Prova delle posizioni delle voci nei dialoghi. Il narratore resta sempre al centro. Conviene ascoltare in cuffia.
+[pause:1]
+[scene:Due voci]
+Uno: due persone parlano. Claire è a sinistra, Roberto a destra.
+[speaker-positions: Claire, Roberto]
+[Claire]: Sei arrivato, finalmente.
+[Roberto]: Appena ora. C'era un traffico tremendo.
+[Claire]: Siediti, ti preparo un caffè.
+[pause:1]
+[scene:Tre voci]
+Due: entra Honorat, e si mette in mezzo a loro.
+[speaker-positions: Claire, Honorat, Roberto]
+[Honorat]: Buongiorno a tutti.
+[Claire]: Honorat! Non ti aspettavamo.
+[Roberto]: Accomodati, c'è posto.
+[pause:1]
+[scene:Movimento]
+Tre: Roberto si alza e va alla finestra, tutto a destra.
+[speaker-positions: Roberto=0.9]
+[Roberto]: Guardate, sta cominciando a piovere.
+Poi torna indietro e si siede accanto a Claire. Gli altri restano dove sono.
+[speaker-positions: Roberto=-0.2]
+[Roberto]: Forse è meglio restare qui, allora.
+[Honorat]: Sono d'accordo.
+[pause:1]
+[scene:Una battuta al centro]
+Quattro: una sola battuta si può spostare nella riga stessa. Claire parla al centro, poi torna al suo posto.
+[Claire, centro]: Allora è deciso.
+[Claire]: Vado a prendere le tazze.
+[pause:1]
+[scene:Configurazione]
+Cinque: senza posizioni nel testo, ogni voce torna a quella della configurazione. Honorat ha la sua, un po' a destra; Claire e Roberto tornano al centro.
+[speaker-positions:]
+[Honorat]: Io resto qui, vicino alla porta.
+[Claire]: E noi in mezzo.
+[Roberto]: Come sempre.
+[pause:1]
+Fine della prova.

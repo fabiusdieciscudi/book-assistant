@@ -28,6 +28,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from book_assistant.Commons import read_dict, debug
+from .AudioEffects import pan_of, parse_effects
 
 DEFAULT_FADE = 1.0          # seconds, for ambiences without an explicit fade
 _LOOP_CROSSFADE = 0.05      # seconds, between the repetitions of a looped ambience
@@ -46,6 +47,7 @@ class Sfx:
     cut: float = 0.0                # seconds dropped at the end of the sound
     duration: float | None = None   # seconds kept (after skip), None for all
     delay: float = 0.0              # seconds of silence before the sound
+    pan: float | None = None        # where it comes from, from -1 (left) to +1 (right); None for as it is
 
 
 @dataclass(frozen=True)
@@ -73,6 +75,35 @@ def parse_loudness(value: str, context: str) -> float:
     if not low <= gain <= high:
         raise ValueError(f"{context}: loudness {gain} dB out of range [{low}, {high}]")
     return gain
+
+
+_PAN_HELP = ("a number from -1 (left) to +1 (right), or a direction: left/sinistra/gauche or right/destra/droite, "
+             "with an optional level from 1 to 3 (default 2), or center/centro/centre")
+
+
+def parse_pan(value: str, context: str) -> float:
+    """Parses a position: a number from -1 (left) to +1 (right), e.g. ``-0.5``, or a direction as among the audio
+    effects, in English, Italian or French, e.g. ``sinistra3`` or ``droite`` (see :func:`AudioEffects.pan_of`).
+
+    :param value:                   the raw value
+    :param context:                 where it comes from, for error messages
+    :return:                        the position
+    """
+    text = value.strip()
+    try:
+        pan = float(text)
+    except ValueError:
+        try:
+            effects = parse_effects(text)
+        except ValueError:
+            effects = []
+        pan = pan_of(effects) if len(effects) == 1 else None
+        if pan is None:
+            raise ValueError(f"{context}: invalid pan '{text}': expected {_PAN_HELP}") from None
+        return pan
+    if not -1.0 <= pan <= 1.0:
+        raise ValueError(f"{context}: pan must be from -1 (left) to +1 (right), not {pan:g}")
+    return pan
 
 
 _SECONDS_KEYS = ("fade", "skip", "cut", "duration", "delay")
@@ -111,8 +142,10 @@ def parse_sound_tag(body: str, kind: str) -> tuple[str, dict]:
             options["repeat"] = flag == "on"
         elif key == "overlay" and kind == "sfx":
             options["overlay"] = (value.strip().lower() not in ("false", "no", "0")) if sep else True
+        elif key == "pan" and sep and kind == "sfx":
+            options["pan"] = parse_pan(value, f"sfx '{name}'")
         else:
-            valid = ("cut,delay,duration,fade,loudness,l,overlay,skip" if kind == "sfx"
+            valid = ("cut,delay,duration,fade,loudness,l,overlay,pan,skip" if kind == "sfx"
                      else "cut,delay,duration,fade,loudness,l,repeat,skip")
             raise ValueError(f"{kind} '{name}': unknown option '{item}' - valid values: {valid}")
     return name, options
