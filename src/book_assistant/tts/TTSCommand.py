@@ -22,7 +22,7 @@ from .MacOSTTS import MacOSTTS
 from .PiperTTS import PiperTTS
 from .SibiliaTTS import SibiliaTTS
 from .Qwen3TTS import Qwen3TTS
-from .AudioEffects import parse_effects, apply_effects
+from .AudioEffects import parse_effects, apply_effects, pan_of, panned
 from .Id3Chapters import chapters_tag
 from .FlacChapters import with_chapters, with_lyrics
 from .Sounds import SoundLibrary, Sfx, Ambient, parse_sound_tag, mix_ambience, faded, trimmed, delayed, check_sound, is_stereo, as_stereo, DEFAULT_FADE
@@ -102,11 +102,12 @@ _FLOAT_PARAMS = {"temperature", "top_p", "repetition_penalty",
 _ALL_PARAMS   = _INT_PARAMS | _FLOAT_PARAMS
 # Parameters that any voice accepts, because they are applied by BookAssistant itself
 # after generation. All the others are Qwen3 sampling parameters.
-_UNIVERSAL_PARAMS = {"speed", "fx", "loudness"}
+_UNIVERSAL_PARAMS = {"speed", "fx", "loudness", "pan"}
 _PARAM_ALIASES = {"temp": "temperature"}
 _LOUDNESS_KEYS = {"loudness", "l"}
 _LOUDNESS_RANGE = (-40.0, 20.0)
 _FX_KEYS = {"fx", "effect", "effects", "effetto", "effetti", "effet", "effets"}
+_PAN_KEYS = {"pan"}
 _VOICE_PARAMS_SEPARATOR = ";"
 
 
@@ -368,6 +369,17 @@ def _format_voice_params(params: dict[str, Any]) -> str:
     return ", ".join(f"{key}={value(key, val)}" for key, val in params.items())
 
 
+def _parse_pan(val: str, context: str) -> float:
+    """Parses a position, from -1 (left) to +1 (right), e.g. ``-0.5``."""
+    try:
+        pan = float(val.strip())
+    except ValueError:
+        raise ValueError(f"{context}: pan must be a number from -1 (left) to +1 (right), not '{val.strip()}'") from None
+    if not -1.0 <= pan <= 1.0:
+        raise ValueError(f"{context}: pan must be from -1 (left) to +1 (right), not {pan:g}")
+    return pan
+
+
 def _parse_voice_spec(speaker: str, spec: str) -> tuple[str, dict[str, Any]]:
     """Splits a voices config value into the voice name and its per-voice parameters.
 
@@ -397,6 +409,9 @@ def _parse_voice_spec(speaker: str, spec: str) -> tuple[str, dict[str, Any]]:
                 params["fx"] = parse_effects(val)
             except ValueError as e:
                 raise ValueError(f"{context}: {e}") from None
+            continue
+        if key.lower() in _PAN_KEYS:
+            params["pan"] = _parse_pan(val, context)
             continue
         key = _PARAM_ALIASES.get(key, key)
         params[key] = _convert_param(key, val.strip(), context)
@@ -764,16 +779,25 @@ class TTSCommand(CommandBase):
             if isinstance(part, str):
                 chunk = self._render_segment(tts, part.strip(), instruct, voice_params)
                 if chunk.size > 0:
-                    effects = voice_params.get("fx")
+                    effects = voice_params.get("fx") or []
+                    # The last direction in the effects wins over the voice's pan (e.g. [Claire, centro]:)
+                    pan = pan_of(effects)
+                    if pan is None:
+                        pan = voice_params.get("pan")
+                    processed = chunk
                     if effects:
                         debug(f"Applying effects: {_format_voice_params({'fx': effects})}")
                         processed = apply_effects(chunk, self._sample_rate, effects)
-                        chunk, tail = processed[:len(chunk)], processed[len(chunk):]
-                        waveforms.append(chunk)
-                        if tail.size:
-                            waveforms.append(_Tail(tail))
-                    else:
-                        waveforms.append(chunk)
+                    if pan:
+                        debug(f"Applying pan {pan:+g}")
+                        processed = panned(processed, pan)
+                        if not self._stereo:
+                            self._stereo = True
+                            log("A voice is panned: the output will be stereo")
+                    chunk, tail = processed[:len(chunk)], processed[len(chunk):]
+                    waveforms.append(chunk)
+                    if tail.size:
+                        waveforms.append(_Tail(tail))
                     rendered = True
             else:
                 debug(f"Inline {self._describe_part(part)}")

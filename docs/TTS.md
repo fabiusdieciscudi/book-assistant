@@ -228,8 +228,9 @@ Honorat:    Qwen3:039M;temp=0.7;top_p=0.9
 
 - The keys are the same as in [Qwen3 Generation Parameters](#qwen3-generation-parameters); `temp` is accepted as a short form of `temperature`.
 - They override the session-wide `--qwen3-params` values for that speaker only; the other parameters keep the session values.
-- `speed`, `fx` (see [Audio effects](#audio-effects)) and `loudness` work with every voice, because BookAssistant applies them after generation. All the other keys are Qwen3 sampling parameters and are rejected for non-Qwen3 voices.
+- `speed`, `fx` (see [Audio effects](#audio-effects)), `loudness` and `pan` work with every voice, because BookAssistant applies them after generation. All the other keys are Qwen3 sampling parameters and are rejected for non-Qwen3 voices.
 - `loudness` (short form `l`) is a volume correction in dB, applied before the effects: `l=-4.5` lowers the voice by 4.5 dB (about 60% of the amplitude), `loudness=+3dB` raises it by 3 dB. Accepted range: −40 to +20 dB. If a positive value makes the audio clip, a warning is shown and the peaks are clipped.
+- `pan` is where the voice comes from, from −1 (all left) to +1 (all right): `pan=-0.5` puts the speaker half to the left in all their lines. It makes the output stereo (see [Ambience and sound effects](#ambience-and-sound-effects)); a direction among the effects of a line wins over it (e.g. `[Claire, centro]:`).
 
   To compute it, measure the integrated loudness of a sample generated with each voice, e.g. `ffmpeg -nostats -i sample.wav -af ebur128=peak=true -f null -`, then use *target − measured*, where the target is the level you want all voices to have (e.g. −21 LUFS).
 - A speaker+instruct variant (`Virgilio.grave`) can carry its own parameters.
@@ -251,10 +252,14 @@ Claire.telefono:  Qwen3:F-eA-pN-tG-vS-008;speed=0.9;fx=telefono
 | `echo1`…`echo3`  | `eco`, `écho`                                  | Repeating echo: 1 = large room (120 ms), 2 = courtyard (250 ms), 3 = valley (400 ms). |
 | `reverb1`…`reverb3` | `riverbero`, `reverberation`, `réverbération` | Reverb: 1 = room (0.4 s), 2 = hall (1.2 s), 3 = church (2.5 s).                     |
 | `otherroom1`…`otherroom3` | `next room`, `altra stanza`, `stanza accanto`, `autre pièce`, `pièce voisine` | A voice from another room, through a door or a wall: a few short reflections off the walls (no reverb tail), the high frequencies more and more attenuated going up, as through a wall (6 dB per octave, the low ones kept: unlike a phone), and a lower volume. 1 = door open (from 1500 Hz, −4 dB), 2 = door ajar or thin wall (from 700 Hz, −7 dB), 3 = door closed (from 300 Hz, −10 dB). |
+| `left1`…`left3`  | `sinistra`, `gauche`                           | The voice comes from the left: 1 = a little, 2 = half way, 3 = all left (only the left channel). |
+| `right1`…`right3` | `destra`, `droite`                            | The voice comes from the right, as for `left`.                                      |
+| `center`         | `centro`, `centre`                             | The voice comes from the centre, also for a speaker with a `pan`.                   |
 
-- Names are case-insensitive, and accents, spaces and dashes are optional (`altra stanza`, `altrastanza`); `echo` and `reverb` without a level mean level 2, `otherroom` level 1.
+- Names are case-insensitive, and accents, spaces and dashes are optional (`altra stanza`, `altrastanza`); `echo`, `reverb`, `left` and `right` without a level mean level 2, `otherroom` level 1.
 - The key can also be written as `effect`, `effetto` or `effet`.
 - Effects work with every voice, not only Qwen3, and are applied after `speed`.
+- The directions (`left`, `right`, `center`) are applied after all the other effects, wherever they are in the chain, and make the output stereo; if there are several, the last one counts. They win over the `pan` of the speaker: `[Claire, altra stanza+sinistra]:` is Claire from another room on the left.
 - Echo and reverb tails don't make the output longer: they are mixed over the pause that follows the line.
 - An effect can also be used for single lines, by putting its name (or a chain like `radio+eco1`) in place of the instruct: `[Claire, telefono]:` renders Claire's voice, with her own parameters, through the phone. No voices config entry is needed; the line is rendered with the `default` instruct, and any effect already set for Claire is applied first.
 - If an explicit speaker+instruct variant exists (e.g. `Claire.telefono` in the voices config), it takes precedence and is used as it is.
@@ -518,7 +523,8 @@ FS.98765:   freesound/98765-door-knock.wav
   files with any other number of channels are converted to mono.
 - The voices are mono, so the output starts as mono. If a stereo sound is used (as an effect or as an ambience),
   the whole output becomes stereo, with the voices in the centre (the same signal in both channels), and a warning
-  names the first stereo sound. In MP3 this costs very little: two identical channels take about as much as one.
+  names the first stereo sound. It also becomes stereo when a voice is placed to one side, with `pan` or a direction
+  among the effects (see [Audio effects](#audio-effects)); the log says so. In MP3 this costs very little: two identical channels take about as much as one.
 - A relative path is resolved against the folder of the config file.
 
 The **sounds config** (`--sounds-config`, like the voices config) maps the names used in the text to a mnemonic, with optional parameters:

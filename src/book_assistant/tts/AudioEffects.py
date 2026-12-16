@@ -1,8 +1,11 @@
-"""Simple post-processing audio effects for speech: telephone, radio, echo, reverb and a voice from another room.
+"""Simple post-processing audio effects for speech: telephone, radio, echo, reverb and a voice from another room,
+and the direction the voice comes from (left, right, centre).
 
 Effects are named in English, Italian or French (accents and case don't matter), and
-echo, reverb and other room take an optional level from 1 to 3 (default 2 for echo and reverb,
-1 for other room), e.g. ``eco1``, ``reverb3``, ``altrastanza2``.
+echo, reverb, other room, left and right take an optional level from 1 to 3 (default 2, but 1 for other room),
+e.g. ``eco1``, ``reverb3``, ``altrastanza2``, ``sinistra3``.
+
+The effects work on mono audio; the direction is applied at the end, by :func:`panned`, and makes it stereo.
 """
 import math
 import re
@@ -17,10 +20,18 @@ _SYNONYMS: dict[str, set[str]] = {
     "reverb": {"reverb", "reverberation", "riverbero", "reverbero"},                  # FR: réverbération
     "otherroom": {"otherroom", "nextroom", "altrastanza", "stanzaaccanto",            # FR: autre pièce, pièce voisine
                   "autrepiece", "piecevoisine"},
+    "left":   {"left", "sinistra", "gauche"},
+    "right":  {"right", "destra", "droite"},
+    "center": {"center", "centre", "centro"},
 }
-_DEFAULT_LEVELS = {"echo": 2, "reverb": 2, "otherroom": 1}      # the effects with levels, and the level without a number
+# The effects with levels, and the level without a number
+_DEFAULT_LEVELS = {"echo": 2, "reverb": 2, "otherroom": 1, "left": 2, "right": 2}
 _LEVELLED = set(_DEFAULT_LEVELS)
 _EFFECT_BY_NAME = {name: effect for effect, names in _SYNONYMS.items() for name in names}
+
+# The directions: not processed with the other effects, but applied at the end of the chain (see pan_of).
+_DIRECTION_SIGNS = {"left": -1.0, "right": 1.0, "center": 0.0}
+_DIRECTION_AMOUNTS = {1: 0.3, 2: 0.6, 3: 1.0}        # 3: all in one channel
 
 _ECHO_LEVELS = {        # delay (s), feedback, wet mix
     1: (0.12, 0.25, 0.25),
@@ -78,7 +89,7 @@ def parse_effects(spec: str) -> list[tuple[str, int]]:
 
 
 def apply_effects(audio: np.ndarray, sample_rate: int, effects: list[tuple[str, int]]) -> np.ndarray:
-    """Applies an effect chain, in order, to a mono waveform.
+    """Applies an effect chain, in order, to a mono waveform. The directions are skipped: see :func:`pan_of`.
 
     Echo and reverb make the result longer than the input: the extra samples are the tail.
 
@@ -102,6 +113,31 @@ def apply_effects(audio: np.ndarray, sample_rate: int, effects: list[tuple[str, 
         elif effect == "otherroom":
             out = _other_room(out, sample_rate, *_OTHER_ROOM_LEVELS[level])
     peak = float(np.max(np.abs(out)))
+    if peak > 0.99:
+        out = out * (0.99 / peak)
+    return out.astype(np.float32)
+
+
+def pan_of(effects: list[tuple[str, int]]) -> float | None:
+    """The position given by the last direction in *effects*, from -1 (left) to +1 (right), or None if there's none."""
+    pan = None
+    for effect, level in effects:
+        if effect in _DIRECTION_SIGNS:
+            pan = _DIRECTION_SIGNS[effect] * _DIRECTION_AMOUNTS.get(level, 0.0)
+    return pan
+
+
+def panned(audio: np.ndarray, pan: float) -> np.ndarray:
+    """Places a mono waveform at *pan*, from -1 (left) to +1 (right), as stereo.
+
+    Constant power, scaled so that the centre is the same signal in both channels, as the mono voices are when the
+    output is stereo: moving a voice doesn't change how loud it sounds. A hard pan raises one channel by 3 dB, so the
+    peaks are limited as in :func:`apply_effects`.
+    """
+    angle = (max(-1.0, min(1.0, pan)) + 1) * math.pi / 4
+    gains = np.array([math.cos(angle), math.sin(angle)], dtype=np.float32) * np.float32(math.sqrt(2))
+    out = audio.astype(np.float32)[:, None] * gains
+    peak = float(np.max(np.abs(out))) if out.size else 0.0
     if peak > 0.99:
         out = out * (0.99 / peak)
     return out.astype(np.float32)
