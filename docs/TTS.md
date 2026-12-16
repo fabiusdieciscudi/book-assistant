@@ -319,6 +319,19 @@ J.R.R.:         J R R
 
 Patches are applied in definition order.
 
+### Speaker name patches (`--speaker-name-patches`)
+
+The names that `--subtitle-speakers` shows in the subtitles, in place of the names used in the text, for instance to
+translate them for the subtitles in another language:
+
+```
+Padre John:                 Père John
+Uomo di Entrepierres:       Homme d'Entrepierres
+```
+
+A name without a patch is shown as it is. They only change the subtitles: the voices are still chosen with the names
+used in the text.
+
 ---
 
 ## Qwen3 Generation Parameters
@@ -462,6 +475,7 @@ ffmpeg -i chapter.lrc chapter.srt
 | `--timestamps <file>`         | Write the position of each line in the generated audio to *file*, in the Audacity label format (start and end in seconds, then the line's text, separated by tabs), and show each line's start time in the log. See [Labels](#labels). |
 | `--subtitles`                 | Embed the lines, with their start times, as LRC subtitles in the `LYRICS` tag; requires `--format FLAC`. See [Output Formats](#output-formats). |
 | `--subtitle-speakers`         | Prepend the speaker's name, as `(name)`, to the subtitles of the lines not read by the narrator; requires `--subtitles`. |
+| `--speaker-name-patches <file>` | The names shown by `--subtitle-speakers` in place of the names in the text, e.g. translated. Repeatable; requires `--subtitle-speakers`. See [Speaker name patches](#speaker-name-patches---speaker-name-patches). |
 | `--paragraph-pause <s>`       | Silence in seconds between a paragraph (a line) and the next one (default: `0.1`). |
 | `--retries <n>`               | Times a Qwen3 segment that fails the checks is generated again; `0` disables the checks (default: `2`). See [Checking the generated segments](#checking-the-generated-segments). |
 | `--min-seconds-per-word <s>`  | Minimum duration per word of a Qwen3 segment (default: `0.15`).         |
