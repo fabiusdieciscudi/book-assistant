@@ -40,6 +40,9 @@ _MARK_ANY_PATTERN  = re.compile(r'\[\s*(scene|beat)\b', re.IGNORECASE)
 _PAUSE_TAG_PATTERN = re.compile(r'\[\s*(pause|sfx)\b([^\]]*)\]', re.IGNORECASE)
 # Ambience tag, alone on a line: [ambient:<name>;loudness=…;fade=…] or [ambient:off].
 _AMBIENT_LINE_PATTERN = re.compile(r'^\[\s*ambient\s*:([^\]]*)\]$', re.IGNORECASE)
+_POSITIONS_LINE_PATTERN = re.compile(r'^\[\s*positions\s*:([^\]]*)\]$', re.IGNORECASE)
+_POSITIONS_ANY_PATTERN  = re.compile(r'\[\s*positions\b', re.IGNORECASE)
+_POSITIONS_SPREAD = 0.5     # the voices listed without a pan are spread evenly from -0.5 (left) to +0.5 (right)
 _AMBIENT_ANY_PATTERN  = re.compile(r'\[\s*ambient\b', re.IGNORECASE)
 _PAUSE_ARG_PATTERN = re.compile(r'^\s*:\s*(\d+(?:\.\d+)?)\s*s?\s*$')
 _CHAR_TRANSLATIONS = str.maketrans({"’": "'", "…": "...", '“': '"', '”': '"'})
@@ -378,6 +381,35 @@ def _parse_pan(val: str, context: str) -> float:
     if not -1.0 <= pan <= 1.0:
         raise ValueError(f"{context}: pan must be from -1 (left) to +1 (right), not {pan:g}")
     return pan
+
+
+def _parse_positions(body: str, context: str) -> dict[str, float]:
+    """Parses the body of a positions tag, e.g. ``Claire, Roberto=0.3, Honorat``.
+
+    The voices are spread evenly from left to right, in the order written (a single voice goes in the centre); an
+    explicit pan wins over the place the voice would get.
+
+    :param body:                    what follows ``positions:``
+    :param context:                 where the tag is, for error messages
+    :return:                        the position of each voice, from -1 (left) to +1 (right); empty for none
+    """
+    items = [item.strip() for item in body.split(",")]
+    if items == [""]:
+        return {}
+    names, explicit = [], {}
+    for item in items:
+        name, sep, value = (part.strip() for part in item.partition("="))
+        if not name:
+            raise ValueError(f"{context}: a voice without a name in the positions tag")
+        if name in names:
+            raise ValueError(f"{context}: voice '{name}' listed twice in the positions tag")
+        names.append(name)
+        if sep:
+            explicit[name] = _parse_pan(value, f"{context}, voice '{name}'")
+    count = len(names)
+    spread = {name: (0.0 if count == 1 else -_POSITIONS_SPREAD + 2 * _POSITIONS_SPREAD * i / (count - 1))
+              for i, name in enumerate(names)}
+    return {**spread, **explicit}
 
 
 def _parse_voice_spec(speaker: str, spec: str) -> tuple[str, dict[str, Any]]:
@@ -1008,6 +1040,7 @@ class TTSCommand(CommandBase):
         file_name = Path(input_file_path).name
         self._scene_number = 0
         self._beat_number = 0
+        self._positions: dict[str, float] = {}            # set by [positions:…], until a new one moves the voice
         if not dry_run:
             self._marks = []
             self._ambience = []
@@ -1074,6 +1107,21 @@ class TTSCommand(CommandBase):
                     if _AMBIENT_ANY_PATTERN.search(line):
                         raise ValueError(f"{file_name}, line {l}: an ambient tag must be alone on its line: {line}")
 
+                    positions = _POSITIONS_LINE_PATTERN.match(line)
+                    if positions:
+                        moved = _parse_positions(positions.group(1), f"{file_name}, line {l}")
+                        for name in moved:
+                            if name not in self._tts_name_by_speaker and name not in self._tts_by_name:
+                                raise ValueError(f"{file_name}, line {l}: unknown speaker '{name}' in the positions tag")
+                        # Only the voices listed move; an empty tag puts all of them back as in the voices config
+                        self._positions = {**self._positions, **moved} if moved else {}
+                        if not dry_run:
+                            log(f"{file_name}[ {l: >3}   ]: positions: "
+                                + (", ".join(f"{name} {pan:+.2f}" for name, pan in moved.items()) or "as in the voices config"))
+                        continue
+                    if _POSITIONS_ANY_PATTERN.search(line):
+                        raise ValueError(f"{file_name}, line {l}: a positions tag must be alone on its line: {line}")
+
                     try:
                         parts = _split_pauses(line)
                     except ValueError as e:
@@ -1113,6 +1161,7 @@ class TTSCommand(CommandBase):
                         speaker_name = None if speaker == "default" else speaker
                         instruct = match.group(2).strip() if match.lastindex >= 2 else "default"
                         line = _SPEAKER_PATTERN.sub('', line).strip()
+                    base_speaker = speaker                      # before a speaker+instruct variant replaces it
 
                     speaker_variant = f"{speaker}.{instruct}"
                     if speaker_variant in self._tts_name_by_speaker:
@@ -1128,6 +1177,8 @@ class TTSCommand(CommandBase):
 
                     tts = self._tts_by_name[tts_name]
                     voice_params = self._voice_params_by_speaker.get(speaker, {})
+                    if base_speaker in self._positions:         # [positions:…] wins over the pan of the voices config
+                        voice_params = {**voice_params, "pan": self._positions[base_speaker]}
                     tts_instruct = instruct
 
                     # An instruct naming effects (e.g. [Claire, telefono]:) applies them on the fly,
