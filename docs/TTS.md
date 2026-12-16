@@ -250,8 +250,9 @@ Claire.telefono:  Qwen3:F-eA-pN-tG-vS-008;speed=0.9;fx=telefono
 | `radio`          | `trasmittente`, `ricetrasmittente`, `transmitter`, `walkie-talkie`, `émetteur` | Two-way radio: 500–2500 Hz band, strong saturation, hiss, squelch at both ends. |
 | `echo1`…`echo3`  | `eco`, `écho`                                  | Repeating echo: 1 = large room (120 ms), 2 = courtyard (250 ms), 3 = valley (400 ms). |
 | `reverb1`…`reverb3` | `riverbero`, `reverberation`, `réverbération` | Reverb: 1 = room (0.4 s), 2 = hall (1.2 s), 3 = church (2.5 s).                     |
+| `otherroom1`…`otherroom3` | `next room`, `altra stanza`, `stanza accanto`, `autre pièce`, `pièce voisine` | A voice from another room, through a door or a wall: a few short reflections off the walls (no reverb tail), the high frequencies more and more attenuated going up, as through a wall (6 dB per octave, the low ones kept: unlike a phone), and a lower volume. 1 = door open (from 1500 Hz, −4 dB), 2 = door ajar or thin wall (from 700 Hz, −7 dB), 3 = door closed (from 300 Hz, −10 dB). |
 
-- Names are case-insensitive and accents are optional; `echo` and `reverb` without a level mean level 2.
+- Names are case-insensitive, and accents, spaces and dashes are optional (`altra stanza`, `altrastanza`); `echo` and `reverb` without a level mean level 2, `otherroom` level 1.
 - The key can also be written as `effect`, `effetto` or `effet`.
 - Effects work with every voice, not only Qwen3, and are applied after `speed`.
 - Echo and reverb tails don't make the output longer: they are mixed over the pause that follows the line.
