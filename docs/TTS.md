@@ -443,7 +443,10 @@ If you need more advanced encoding options, output a WAV and convert with `ffmpe
 
 With FLAC output and `--subtitles`, the text of each line is also written, with its start time, in the `LYRICS` Vorbis
 comment, in the LRC format used by the players that show synced lyrics (`[01:05.12]Siamo in ritardo.`; long paragraphs
-aren't split). With `--subtitle-speakers`, the lines spoken by a speaker start with the name used in the text, e.g.
+aren't split). The `[pause]` and `[sfx:…]` tags are removed from the subtitles. When a sentence is split between dialogue
+and narration, the line that continues it is marked with an ellipsis: a line starting with a comma loses the comma
+(`«Ciao!», disse Roberto.` -> `… disse Roberto.`), and a line starting with a lowercase letter is a continuation too
+(`«Allora?» le domandò.` -> `… le domandò.`). With `--subtitle-speakers`, the lines spoken by a speaker start with the name used in the text, e.g.
 `(Claire) Siamo in ritardo.` also for `[Claire, telefono]:`; the narrator's lines have no name. ffmpeg keeps the tag when
 converting the FLAC to MP3, and can turn it into subtitles, e.g. SRT:
 
