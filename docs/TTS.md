@@ -565,7 +565,9 @@ bussare:    FS.98765
 - A mnemonic that isn't in the sound files config stops the run at startup.
 - As a speaker can be a voice name, a name used in the text can also be a mnemonic directly (`[sfx:FS.98765]`), with no correction.
 
-Both options can be repeated.
+Both options can be repeated. In both configs names and mnemonics can contain dots and colons, e.g. to group them
+(`freesound.bells`, `freesound:bells`): with a colon in the name, write a space after the colon that separates it from the
+value (`freesound:bells: freesound/bells.wav`), since in a line without one the name ends at the first colon.
 
 ### Ambiences
 

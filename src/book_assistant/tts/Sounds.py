@@ -161,13 +161,13 @@ class SoundLibrary:
 
         for file_path in _as_list(sound_files_config):
             base = os.path.dirname(os.path.abspath(file_path))
-            for mnemonic, path in read_dict(file_path).items():
+            for mnemonic, path in read_dict(file_path, colons_in_keys=True).items():      # e.g. porta:ferro
                 if not path:
                     raise ValueError(f"Sound files config '{file_path}', '{mnemonic}': missing file")
                 self._files[mnemonic] = path if os.path.isabs(path) else os.path.normpath(os.path.join(base, path))
 
         for file_path in _as_list(sounds_config):
-            for name, spec in read_dict(file_path).items():
+            for name, spec in read_dict(file_path, colons_in_keys=True).items():
                 mnemonic, *items = [part.strip() for part in spec.split(";")]
                 context = f"Sounds config, sound '{name}'"
                 if mnemonic not in self._files:

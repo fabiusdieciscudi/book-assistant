@@ -288,15 +288,35 @@ def measure_time(func: Callable[[], Any]) -> Tuple[Any, float]:
     end = time.perf_counter_ns()
     return result, (end - start) / 1_000_000_000
 
-def read_dict(file_path: str | Iterable[str]) -> dict[str, str]:
+_COLON_KEY_LINE = re.compile(r'\s*(.+?)\s*:(?=\s|$)\s*(.*?)\s*$')    # the separator: the first ':' before a space
+_PLAIN_KEY_LINE = re.compile(r'\s*([^:]+?)\s*:\s*(.*?)\s*$')          # the separator: the first ':'
+
+
+def read_dict(file_path: str | Iterable[str], colons_in_keys: bool = False) -> dict[str, str]:
+    """Reads ``key: value`` lines from one or more files (merged in the order of their paths; a later key wins).
+    A ``#`` starts a comment.
+
+    :param file_path:               the file, or the files
+    :param colons_in_keys:          if True, a key can contain colons: the separator is the first colon followed by a
+                                    space, or at the end of the line (``porta:ferro: porta.wav``); a line without one
+                                    is split at its first colon, as usual (``frenata:frenata.wav``)
+    :return:                        the keys and their values
+    """
     result = {}
 
     for path in [file_path] if isinstance(file_path, str) else sorted(file_path):
         with open(path, encoding='utf-8') as f:
-            for m in re.finditer(r'^\s*([^#:]+?)\s*:\s*([^#]*?)(?:\s*#.*)?$', f.read(), re.MULTILINE):
-                key = m.group(1).strip()
-                if key:
-                    result[key] = m.group(2).strip()
+            if not colons_in_keys:
+                for m in re.finditer(r'^\s*([^#:]+?)\s*:\s*([^#]*?)(?:\s*#.*)?$', f.read(), re.MULTILINE):
+                    key = m.group(1).strip()
+                    if key:
+                        result[key] = m.group(2).strip()
+                continue
+            for line in f:
+                line = line.split("#", 1)[0]
+                m = _COLON_KEY_LINE.fullmatch(line) or _PLAIN_KEY_LINE.fullmatch(line)
+                if m and m.group(1).strip():
+                    result[m.group(1).strip()] = m.group(2).strip()
     return result
 
 def single_channel(audio: np.ndarray) -> np.ndarray:
