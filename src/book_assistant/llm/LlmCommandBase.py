@@ -4,8 +4,9 @@
 # SPDX-License-Identifier: MIT
 
 """
-LlmCommandBase.py — The base class of the commands that use the Claude API: the options they share, the API key, the
-author's prompt files, the cache folder, the output file, parallel requests with progress, and --verbose.
+LlmCommandBase.py — The base class of the commands that use the Claude API or a local model: the options they share,
+the API key, the author's prompt files, the cache folder, the output file, parallel requests with progress, and
+--verbose.
 """
 
 import argparse
@@ -19,9 +20,9 @@ from pathlib import Path
 from typing import Any, Callable, TypeVar
 
 from book_assistant.CommandBase import CommandBase
-from book_assistant.Commons import log, debug, error, blue, green
+from book_assistant.Commons import log, debug, error, warning, blue, green
 from book_assistant.llm.Client import API_KEY_VARIABLE, DEFAULT_MODEL, EFFORTS, ExchangeCallback, Usage, \
-    anthropic_client, thinking_text
+    anthropic_client, is_local_model, local_client_factory, thinking_text
 from book_assistant.llm.Paragraphs import parse_range
 
 DEFAULT_CONTEXT = 1
@@ -50,11 +51,12 @@ def add_common_arguments(parser: argparse.ArgumentParser) -> None:
                         help=f"{who}: previous paragraphs sent as context with each paragraph (llmtask: only with "
                              f"--unit paragraph; default: {DEFAULT_CONTEXT}).")
     parser.add_argument("--llm-model", dest="llm_model", default=DEFAULT_MODEL, metavar="MODEL",
-                        help=f"{who}: Claude model (default: {DEFAULT_MODEL}).")
+                        help=f"{who}: Claude model (default: {DEFAULT_MODEL}), or a local model run with MLX on "
+                             f"Apple Silicon: a Hugging Face id (e.g. Qwen/Qwen3-30B-A3B-MLX-4bit) or a folder.")
     parser.add_argument("--llm-effort", dest="llm_effort", choices=EFFORTS, default=None,
-                        help=f"{who}: effort level (default: the model's default).")
+                        help=f"{who}: effort level (default: the model's default; ignored by local models).")
     parser.add_argument("--llm-parallel", dest="llm_parallel", type=int, default=DEFAULT_PARALLEL, metavar="N",
-                        help=f"{who}: concurrent requests (default: {DEFAULT_PARALLEL}).")
+                        help=f"{who}: concurrent requests (default: {DEFAULT_PARALLEL}; local models: always 1).")
     parser.add_argument("--cache", dest="llm_cache", default=None, metavar="FOLDER",
                         help=f"{who}: cache folder (default: .grammarcheck-cache or .llmtask-cache next to the input).")
     parser.add_argument("--no-cache", dest="llm_no_cache", action="store_true", default=False,
@@ -101,9 +103,14 @@ class LlmCommandBase(CommandBase):
         self._line_range = parse_range(args.llm_paragraphs)
 
     def _api_client_factory(self, args) -> tuple[bool, Callable[[], Any] | None]:
-        """(False, None) if the API key is missing; (True, None) in dry-run mode; (True, factory) otherwise."""
+        """(False, None) if the API key is missing; (True, None) in dry-run mode; (True, factory) otherwise. A local model
+        needs no API key."""
         if args.dry_run:
             return True, None
+        if is_local_model(args.llm_model):
+            if args.llm_effort:
+                warning("--llm-effort is ignored by local models")
+            return True, self.client_factory or local_client_factory(args.llm_model)
         if not os.environ.get(API_KEY_VARIABLE):
             error(f"Missing API key: set the {API_KEY_VARIABLE} environment variable.")
             return False, None
@@ -136,7 +143,9 @@ class LlmCommandBase(CommandBase):
         self._verbose = args.llm_verbose
         self._verbose_thinking = args.llm_verbose or args.llm_verbose_thinking
         self._live_thinking = live_thinking and self._verbose_thinking
-        self._parallel = 1 if self._verbose or self._live_thinking else args.llm_parallel
+        # A local model runs one request at a time.
+        local = is_local_model(args.llm_model)
+        self._parallel = 1 if self._verbose or self._live_thinking or local else args.llm_parallel
         self._prompts_shown = set()
 
     def _exchange_callback(self) -> ExchangeCallback | None:

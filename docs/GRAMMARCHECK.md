@@ -21,6 +21,16 @@ The built-in Italian rules are always used, unless `--no-builtin-rules` is given
 
 - An API key for the Claude API, created in the [Claude Console](https://platform.claude.com/), in the `ANTHROPIC_API_KEY` environment variable. API usage is billed separately from Claude subscriptions; Max and Team plans include monthly API credits that can be linked to a Console organization.
 
+### Local models
+
+On Apple Silicon Macs, a model can run locally with MLX, with no API key: `--llm-model` with a `/` is a local model, given by its Hugging Face id (downloaded on first use) or by a folder.
+
+```bash
+BookAssistant grammarcheck <path> --llm-model Qwen/Qwen3-30B-A3B-MLX-4bit
+```
+
+The model is loaded at every run and answers one request at a time. The JSON schema of `grammarcheck` is enforced token by token, and the model's reasoning is turned off for it; with `llmtask` the reasoning, if the model has one, is kept. The sampling parameters come from the model's `generation_config.json`.
+
 ### Demo
 
 `make demo-grammar-check` checks `../test/grammarcheck/grammarcheck-demo-it.txt`, a short text with one known violation or one trap per paragraph, with a cheap model (`claude-haiku-5-5`). The expected findings are listed in `test/grammarcheck/README.md`. Extra options can be passed with `GRAMMAR_OPTS`, e.g. `make demo-grammar-check GRAMMAR_OPTS='--repeat 3'`.
@@ -224,9 +234,9 @@ cap03.txt[42] [variant 2: 1/5] no findings
 | `--paragraphs <from-to>`     | Only check the paragraphs with a line in this range: `12-30`, `12-`, `-30` or `12`. In a `.txt` file each paragraph is on its own line; in a `.tex` file a paragraph is selected if any of its lines is in the range. The paragraphs before the range are still used as context. |
 | `--context-paragraphs <n>`   | Previous paragraphs sent as context (default: 1).                                                 |
 | `--corrections <n>`          | Maximum alternative corrections for each finding (default: 5).                                   |
-| `--llm-model <model>`        | Claude model (default: `claude-sonnet-5-5`).                                                      |
-| `--llm-effort <level>`       | Effort level: `low`, `medium`, `high`, `xhigh`, `max` (default: the model's default).             |
-| `--llm-parallel <n>`         | Concurrent requests (default: 4).                                                                 |
+| `--llm-model <model>`        | Claude model (default: `claude-sonnet-5-5`), or a local model: a Hugging Face id or a folder (see [Local models](GRAMMARCHECK.md#local-models)). |
+| `--llm-effort <level>`       | Effort level: `low`, `medium`, `high`, `xhigh`, `max` (default: the model's default). Ignored by local models. |
+| `--llm-parallel <n>`         | Concurrent requests (default: 4). Local models: always 1.                                         |
 | `--show-unconfirmed`         | Also show the findings that the model itself found not to be violations, marked `[unconfirmed]`. |
 | `--report <file>`            | Also write the findings to this JSON Lines file (overwritten).                                    |
 | `--cache <folder>`           | Cache folder (default: `.grammarcheck-cache` next to the input).                                 |

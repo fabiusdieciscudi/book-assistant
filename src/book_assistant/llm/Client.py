@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: MIT
 
 """
-Client.py — Sends single, independent requests to the Claude API and counts the tokens.
+Client.py — Sends single, independent requests to the Claude API, or to a local model (see MlxClient), and counts the
+tokens.
 
 There is no conversation: every request carries the whole system prompt. Its last block is marked for prompt caching,
 so that the server can reuse the prefix of the system prompt, identical in every request, at a fraction of the price.
@@ -134,3 +135,16 @@ def response_text(response: Any) -> str:
 def anthropic_client() -> Any:
     import anthropic                                # imported here, so that other commands work without it
     return anthropic.Anthropic()                    # reads ANTHROPIC_API_KEY
+
+
+def is_local_model(model: str) -> bool:
+    """Whether *model* runs locally with MLX: a Hugging Face id (e.g. Qwen/Qwen3-30B-A3B-MLX-4bit) or a folder, both
+    with a '/' that the ids of the Claude models don't have."""
+    return "/" in model
+
+
+def local_client_factory(model: str) -> Callable[[], Any]:
+    def factory() -> Any:
+        from book_assistant.llm.MlxClient import MlxClient      # imported here: MLX exists only on Apple Silicon
+        return MlxClient(model)
+    return factory

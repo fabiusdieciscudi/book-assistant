@@ -111,9 +111,9 @@ The default folder is `.llmtask-cache` next to the input, separate from the cach
 | `--unit <unit>`              | `chapter`: each file whole, in one request; `paragraph`: each paragraph separately (default: `chapter`). |
 | `--paragraphs <from-to>`     | Only the paragraphs with a line in this range: `12-30`, `12-`, `-30` or `12`. With `--unit paragraph`, the paragraphs before the range are still used as context. |
 | `--context-paragraphs <n>`   | With `--unit paragraph`, previous paragraphs sent as context (default: 1).                       |
-| `--llm-model <model>`        | Claude model (default: `claude-sonnet-5-5`).                                                      |
-| `--llm-effort <level>`       | Effort level: `low`, `medium`, `high`, `xhigh`, `max` (default: the model's default).             |
-| `--llm-parallel <n>`         | Concurrent requests (default: 4).                                                                 |
+| `--llm-model <model>`        | Claude model (default: `claude-sonnet-5-5`), or a local model: a Hugging Face id or a folder (see [Local models](GRAMMARCHECK.md#local-models)). |
+| `--llm-effort <level>`       | Effort level: `low`, `medium`, `high`, `xhigh`, `max` (default: the model's default). Ignored by local models. |
+| `--llm-parallel <n>`         | Concurrent requests (default: 4). Local models: always 1.                                         |
 | `--cache <folder>`           | Cache folder (default: `.llmtask-cache` next to the input).                                      |
 | `--no-cache`                 | Neither read nor write the cache.                                                                 |
 | `--verbose`                  | Show the prompts and the responses as they are exchanged; requests are sent one at a time.        |

@@ -36,7 +36,7 @@ This is because it uses [LanguageTool](https://languagetool.org/), whose engine 
 export JAVA17_HOME=/path/to/java17
 ```
 
-The `grammarcheck` and `llmtask` commands use the Claude API and require an API key in the `ANTHROPIC_API_KEY` environment variable.
+The `grammarcheck` and `llmtask` commands use the Claude API and require an API key in the `ANTHROPIC_API_KEY` environment variable. On Apple Silicon Macs they can use a local model instead, such as Qwen, with no key: see [Local models](docs/GRAMMARCHECK.md#local-models).
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...

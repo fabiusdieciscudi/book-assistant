@@ -24,6 +24,54 @@ anyio==4.14.2 \
     #   anthropic
     #   httpx
     #   httpx2
+apache-tvm-ffi==0.1.16 ; platform_machine == 'arm64' and sys_platform == 'darwin' \
+    --hash=sha256:0649b9ade81b984705068aa74a721bcccbe3270fa332b22e40b2471f90d9701e \
+    --hash=sha256:0ab7b5f19e247e6ca6bcf6e319351dc7dfb4ca920bebbb711f2da703a72f1112 \
+    --hash=sha256:0c15446c9b979371495b154db3704fe421ec3ab6f92878b327c5e3f4398b1b20 \
+    --hash=sha256:0c4c5ee5f2b96ef084536329da68622242db8e740c9f3ac422ec84a9f542bff5 \
+    --hash=sha256:10b6659f8bee84a37995e9b02f904b86a49aea79037ae0cf063c79a5160e8498 \
+    --hash=sha256:1805490de24c48135135d97f0fbe71d60c1ba1d264ce1c82994e32299cc24d56 \
+    --hash=sha256:2206cb58c78d842e2068dcaeb8605f0b46611a2fe4bcc719d91d9f6de9192d69 \
+    --hash=sha256:23d6bdfd9bee4a7af77d011fa6f9e5c62bfe130dd465564c7ba585d5fa30c3a5 \
+    --hash=sha256:271fcea365d44a5904378260755fe67707349abb7ead7326becba99fbf4b6555 \
+    --hash=sha256:2778aa58d4dfa681cb9bf0f745daf22abf2b3a82ea14526fcc9fda52809f564e \
+    --hash=sha256:27a1f2b8814fdfd74a1a9735397df3ac1ecc6af68c48ad8eb0db54f42e14015e \
+    --hash=sha256:2e8926324a69779d1447f1b04d5b0268caefe7353bfa67a9aa56989d45e5aab3 \
+    --hash=sha256:30e63c6fee0028fb0458253752ffe31a7b27f123589edaabdc9132e8b6cb6285 \
+    --hash=sha256:35189aec3a2a5232d7548da5909dc3dfe0f9e6e54ea79a86044f24ec53078b24 \
+    --hash=sha256:3bbb38d47c5194ff001f6bebbded718cbd3ebbe1d2b2290554950a56c911a744 \
+    --hash=sha256:3bee71ae4ec466a4157b56f663b929213dc4c4cd1a6cb70b87124004924c6804 \
+    --hash=sha256:4ce6ead3c143aac604e6a50afc822771dc2c6f8a21e79794cda7bd9553daa64a \
+    --hash=sha256:4ddf1768aead148097d2b3a922db4f72776b188323a9ffeb354cd8885a86ffa0 \
+    --hash=sha256:55322fa73cadec892f9a1c4687a524af6f17325233a8e73f791a5aeb6cd4dc01 \
+    --hash=sha256:6293e8d1c3e7e893a86396a229da78fbc6e83a240e020298c9dd18d408070eec \
+    --hash=sha256:62a7882e5e042f4c60e3b113701f1fa698c712381cc31e34582c890f9270a5b1 \
+    --hash=sha256:68a0f8f9a377cd661063a6cbc7ae5b2b35d6379a5ba0330e0ffc029e52aa7afa \
+    --hash=sha256:746d7a28d58fbaf9504e1f08e7c0b7f620416e0688358414e9c655b42d589497 \
+    --hash=sha256:7ced736cd0ec0b808a111c2348bb02fa0665924f086740a7e1721fda2406a215 \
+    --hash=sha256:871fe078af5ea2978e37ebcdc06d6ef0b3dce204719be6e2922220eaa3de6796 \
+    --hash=sha256:903552589c4cfea4445637a3a7d943780e900f8c713b32cd3a3e78cbf744f18e \
+    --hash=sha256:911e1626fc37193f5cb0e1b56d17f69aca146a7b5ccf0e93793565cdb52a970e \
+    --hash=sha256:93b58cf011e8d8125246c97cbbe6eb408dd011c7187e59b2f518cd19931a9eff \
+    --hash=sha256:9432dacdaf9670995fef74f9ad259eb4597ec6aa97dacae9e907ff8289727ddc \
+    --hash=sha256:9b04f3ab43154d984a12655ee82df45d36341c5a9194167c80ce83853bd211da \
+    --hash=sha256:a003cd90fdbde5b83651a983fc9d4bd605c39ae44cd65d23ca3973fd5f562386 \
+    --hash=sha256:a4ad44b13b3df180c3019c6888bd4157433db2e14b69d707c9026daffdf4460f \
+    --hash=sha256:bd48866eb5b62ca48f09dc7083b24f6aa7dc1169201e2a04da5bcf15a731f93a \
+    --hash=sha256:c1935e06ec00d458b8b8c459daf5f1182130d4d7c592413c95901c47a0d6ce84 \
+    --hash=sha256:c9fe92b273494003c0bbc1c60c7dec8100d3e31e65f1397c9e4064b971d9aa25 \
+    --hash=sha256:cbf3344868c9ea922646d3526c386c1ba11bcee0825725a097e25242d504bec4 \
+    --hash=sha256:cce24d5dfdcb07793c4250a27685d6ffc1572d0b97daa724fc05be3ace733510 \
+    --hash=sha256:d4f9dbf82ac9f212eb379033270485b24bac2be51d1e64036be6b9a1e1b77067 \
+    --hash=sha256:db92d2e56e0f390dedcef8f23b8bc3a63930edc464635cc39528c80a3c355441 \
+    --hash=sha256:e4b8a35c0e5ee0165d0a9713768642ae8f7d4d4e90391aa278406a3a5ca666d6 \
+    --hash=sha256:eb6ba11a74be53cbe007872d518010c98fd8047c6e8d31ca0af97f26b25642e4 \
+    --hash=sha256:f101658520316d09766ea51fed8912c9ba631f482bdd88e461ac2c8dbbfc831b \
+    --hash=sha256:fb1d1e8e5e5bdd43bc5a92284ae898e0c82cf88612a1d3d42c5e916a7cd6b6d3 \
+    --hash=sha256:fbdd69d3f16fddff5d98b93557c5a69288018b1b581fb135794b3ca8a626e4d1 \
+    --hash=sha256:fda6a0bfb832fe7ad4bf43726464bc8a55c18f453e538de194092cac37e1974a \
+    --hash=sha256:fe3733856dd99770ad0ebb62d9c1c1a18ef716672cf9f9c35635da56cc3ac575
+    # via xgrammar
 attrs==26.1.0 \
     --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309 \
     --hash=sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32
@@ -508,6 +556,7 @@ jinja2==3.1.6 \
     --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
     # via
     #   mlx-audio
+    #   mlx-lm
     #   torch
     #   transformers
 jiter==0.19.0 \
@@ -1116,9 +1165,14 @@ mlx==0.32.4 ; platform_machine == 'arm64' and sys_platform == 'darwin' \
     # via
     #   -r requirements.in
     #   mlx-audio
+    #   mlx-lm
 mlx-audio==0.6.5 ; platform_machine == 'arm64' and sys_platform == 'darwin' \
     --hash=sha256:96e41009b7819c8dfa3a288ebc36c92da83cc5718302a84d26326fa2122ee26c \
     --hash=sha256:e4ecd7ac96e501bf0b8e72a9fee7f8411b096ce3ff7ab4b0f48c9424c906f87f
+    # via -r requirements.in
+mlx-lm==0.32.2 ; platform_machine == 'arm64' and sys_platform == 'darwin' \
+    --hash=sha256:1af8a92f6a141c3e2bf5b0369ac4464203a8e2189c47b9e40d3e921e5b3a1fe9 \
+    --hash=sha256:5c0991248cfff5872503d74f466d2532dd8cb7fb3670cb9be7a06d7305dadc04
     # via -r requirements.in
 mlx-metal==0.32.4 ; platform_machine == 'arm64' and sys_platform == 'darwin' \
     --hash=sha256:514df92d41a286895d2564b4b18f4da45096bd7a4a0c47e1042f345ad5a7f936 \
@@ -1342,6 +1396,7 @@ numpy==2.4.4 \
     #   accelerate
     #   librosa
     #   mlx-audio
+    #   mlx-lm
     #   numba
     #   onnxruntime
     #   scikit-learn
@@ -1350,6 +1405,7 @@ numpy==2.4.4 \
     #   sox
     #   soxr
     #   transformers
+    #   xgrammar
 nvidia-cublas==13.4.1.3 ; sys_platform == 'linux' \
     --hash=sha256:4eb1472bf92b741e7cf24da7978dde251b58ddec2092d9f6a04f3623eb4e9a15 \
     --hash=sha256:7e7f780caf07bde7b36b0d25bdad29e8ccbacfc4b75066907bdb601af1e6d4aa \
@@ -1599,7 +1655,9 @@ protobuf==7.34.1 \
     --hash=sha256:bb3812cd53aefea2b028ef42bd780f5b96407247f20c6ef7c679807e9d188f11 \
     --hash=sha256:d8b2cc79c4d8f62b293ad9b11ec3aebce9af481fa73e64556969f7345ebf9fc7 \
     --hash=sha256:e97b55646e6ce5cbb0954a8c28cd39a5869b59090dfaa7df4598a7fba869468c
-    # via onnxruntime
+    # via
+    #   mlx-lm
+    #   onnxruntime
 psutil==7.2.2 \
     --hash=sha256:0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372 \
     --hash=sha256:076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9 \
@@ -1632,7 +1690,9 @@ pycparser==3.0 ; implementation_name != 'PyPy' \
 pydantic==2.14.4 \
     --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc \
     --hash=sha256:7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba
-    # via anthropic
+    # via
+    #   anthropic
+    #   xgrammar
 pydantic-core==2.50.5 \
     --hash=sha256:004c784d4642bd1112a9fa9a022543aa17793fd32004f7e903ee97df2086bad4 \
     --hash=sha256:00598ae680c6e4a17cda01910e49c0da8ce15610505e6c57cec3f15d83daef88 \
@@ -1871,6 +1931,7 @@ pyyaml==6.0.3 \
     #   -r requirements.in
     #   accelerate
     #   huggingface-hub
+    #   mlx-lm
     #   transformers
 rdflib==7.6.0 \
     --hash=sha256:30c0a3ebf4c0e09215f066be7246794b6492e054e782d7ac2a34c9f70a15e0dd \
@@ -2317,7 +2378,9 @@ sentencepiece==0.2.3 ; platform_machine == 'arm64' and sys_platform == 'darwin' 
     --hash=sha256:e55cea81a9e68ee3bd119ca530225cbf1f4ac46bf35604c8aa677bfd5055bc7c \
     --hash=sha256:e64c49a30001245702035aba15ff3833895d3598228dd9f980df3d146dc4fd33 \
     --hash=sha256:ec5c6a53f9f7adfe6e7f62b12696280632c0da2352a696b436ae4152f72ff706
-    # via mlx-audio
+    # via
+    #   mlx-audio
+    #   mlx-lm
 setuptools==84.2.1 \
     --hash=sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc \
     --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2
@@ -2543,6 +2606,7 @@ torch==2.15.0 \
     #   -r requirements.in
     #   accelerate
     #   torchaudio
+    #   xgrammar
 torchaudio==2.11.1 ; platform_machine != 'arm64' or sys_platform != 'darwin' \
     --hash=sha256:0173b5b51e1368aa88de3cbe4e98508b5e9df4d8d59356c4e1fbc830c96191ef \
     --hash=sha256:46ea71634d181f797370f046075ea982043c228b38d674fd7d9fc1c855a37b6a \
@@ -2567,6 +2631,8 @@ transformers==5.14.0 ; platform_machine == 'arm64' and sys_platform == 'darwin' 
     # via
     #   -r requirements.in
     #   mlx-audio
+    #   mlx-lm
+    #   xgrammar
 triton==3.9.0 ; python_full_version < '3.16' and sys_platform == 'linux' \
     --hash=sha256:1622118a038b0c6e16fa4a0305da62c8b3c15904ee1cc4d4e65846a25969e41e \
     --hash=sha256:5542f4328472fd827dbb1ec43873364c2894682cc3f5d1c74a643762900e243e \
@@ -2594,6 +2660,7 @@ typing-extensions==4.16.0 \
     --hash=sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5
     # via
     #   anthropic
+    #   apache-tvm-ffi
     #   beautifulsoup4
     #   huggingface-hub
     #   librosa
@@ -2604,6 +2671,7 @@ typing-extensions==4.16.0 \
     #   sox
     #   torch
     #   typing-inspection
+    #   xgrammar
 typing-inspection==0.4.5 \
     --hash=sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7 \
     --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39
@@ -2618,3 +2686,47 @@ urllib3==2.8.0 \
     # via
     #   -r requirements.in
     #   requests
+xgrammar==0.2.9 ; platform_machine == 'arm64' and sys_platform == 'darwin' \
+    --hash=sha256:038dad5eec40653d44b645437880ba1a3717ede26933839536252de557b4f242 \
+    --hash=sha256:0826fb5d20f316ff256afd649d0e85249bdc2f59e868cd2f0f7914edcb0a6d93 \
+    --hash=sha256:0bbf0df14fb54d58d47e471e088600c091ff483060184761bdeedd9597e5ef72 \
+    --hash=sha256:0c8fca71c4280dc000f5d890883bc37ffbf0ff348bf307eeb6128a63ea0a90ce \
+    --hash=sha256:2441cf7d67f56998731a617413ec77cd118feebc14546a9f290264d2e967c81d \
+    --hash=sha256:294f7cbbd5aad54bf01ebe2759aad73103ab41375e4a820bdad2215c7331fba1 \
+    --hash=sha256:3326c9fb5864922fde7b52efea9c7e83b91a8f5bf81dbb5f5164d23410dfdae4 \
+    --hash=sha256:3a4b2091a2020c32c9ac8401b5a0c34d731ea759151b0777184f5923ffee6bad \
+    --hash=sha256:3d9660504fb6639dbd3cfd818a203a3038de74fb72a7fcfc068bad74a2c85006 \
+    --hash=sha256:3d9896c3a4755a5ba976f6718220f2de70de3f8afdece0e3f10f9f718dd7258c \
+    --hash=sha256:3e3d9615e083a94c65af6619e0e9aae272e9938f4b3167fd05dbc489870b212c \
+    --hash=sha256:454d6f0db15dabda6a7735801e0d0ed4685404e1100bcf2e1cacaae50c3f1344 \
+    --hash=sha256:49ec16383105cafff2ec2bd24306f8839b103379a5f20667516ad986f7f21237 \
+    --hash=sha256:5165c6d98e1f29a8cbabedb30b8405db27c023abccabd90846c3b98d12003370 \
+    --hash=sha256:5548bd5af7c2d290a37e2fbff88749463932cd2286e08e70ba24cd231d99df5a \
+    --hash=sha256:55a1140bb22971a52546dce436e5936db86b763c5ae90d3b9f866d0e7fdbf02f \
+    --hash=sha256:55de7670fa483bfcbe161df966e0e60198d22be7187f61ce8294f5296ad2ca3b \
+    --hash=sha256:5d6ccc67972a1e7a9fbdddb1301b6b78dbf21ed94e82e6268ac5f76341d6bfd5 \
+    --hash=sha256:5f22f38a41c9f016d5ed06b8b23232da3e5ec18159dff1acb2eec1fc994ee0d2 \
+    --hash=sha256:6b7a2adb0eac411e273f5986fd62f992577e6e9352d3099f4179c0314e5d6463 \
+    --hash=sha256:6e96e489a86b457919b3bbae5763b2982c65ccc60d7a30811b7d861503162bd2 \
+    --hash=sha256:7f7c49a8805c2fcef0198764e2acf8f0544cf6a7dcdebbaaacd9ecb3b65c15e4 \
+    --hash=sha256:87b466bca2475e29bb0323abc62c6c33cbcbcff47e5fb800a3e2099ac9620b90 \
+    --hash=sha256:8f8e356703a341d24d1e2d1a9f593dd9c25b42409ee1903a4ef05537669d0b38 \
+    --hash=sha256:96cdcbcad464b6bd6f2a7bf54f52d64cd2461509e1cc93a4fd2832f92d98fb44 \
+    --hash=sha256:a022d3de1d4212991ab33106ecbb7f9f4feade0fd744892de1e097a270cf0775 \
+    --hash=sha256:a7353fce210e463e554ddfebe1d6a86377c74fff687910d64db9ab3fe8a0e833 \
+    --hash=sha256:a9a5eb612da254c485c60e47c9eb17a2508c87dc270086f9f068051b9b169dc9 \
+    --hash=sha256:ace95ca1b7d9b631a9ccbbccb13751847a11c75da29b0f468983a4616922ab6d \
+    --hash=sha256:b5179499ae9ef8366e1dcf592c3ee6b17ecf646971df50828b242934862d916c \
+    --hash=sha256:c005327d4a4235522652175bc65ab26a83a683e993ecec6e1769238a5504ef13 \
+    --hash=sha256:cba7b2c7398924a267ba8d86999d71c579fe6c2ce712bfb6f6ea5e3f06457a5a \
+    --hash=sha256:cc50dd79f34b80b80741af2ddbe3b49ee6a64d5e05cb6d433e07afe4db7617d4 \
+    --hash=sha256:d2ea5d7190b88f680394df456bd3ddbec1cc98b1230ba2679870d2cd11779e12 \
+    --hash=sha256:d536c183592068aafcf63b50bb7b4f4f2bc6e19f70bdb343270727bd38c7a182 \
+    --hash=sha256:d58dced7b5185f920cb71ade59d2b58437dd49c1a58c1699c132ded936ae552d \
+    --hash=sha256:d9acab773893c31efa49ea328e644c1ef5185aecb0b5b8d339257712539d9b4c \
+    --hash=sha256:df91fcebd26c1851f1c7678e5f188ecbc0bbee6149e7b64ae61adc8bb5310e45 \
+    --hash=sha256:f17c7b0ab2b20ffc9627d0dc2dbcc437f0d57dc58f5e90cd75aeba4d5f3bfad3 \
+    --hash=sha256:f2b90b3092fb27e8c630105d725188cf18f4387e536443779305f0e830cbab50 \
+    --hash=sha256:fd18ee20065863cfe2eb9947e6bbf515ae1966ced1352f17799c0aa54dbb1ac4 \
+    --hash=sha256:fe1eb94964212d95735c6bd6b90fd23a90f323cf2a61308df5d279132fcf6bc7
+    # via -r requirements.in
