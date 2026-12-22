@@ -154,6 +154,8 @@ class GrammarCheckerCommand(LlmCommandBase):
             self._log_totals(args)
 
     def _run(self, args, path: Path) -> None:
+        if self._stopped:                           # --max-requests
+            return
         file_name = path.name
         latex = is_latex(path)
         paragraphs = read_any_paragraphs(path)
@@ -185,6 +187,13 @@ class GrammarCheckerCommand(LlmCommandBase):
                 f"{requests} requests to send.")
             self._totals.update(paragraphs=len(targets), cached=len(targets) - len(jobs))
             return
+
+        for n, (paragraph, _, _, needed, _) in enumerate(jobs):  # --max-requests: only whole paragraphs, in order
+            if not self._allow_requests(needed):
+                targets = [i for i in targets if i < paragraph]
+                jobs = jobs[:n]
+                requests = sum(kept_needed for _, _, _, kept_needed, _ in jobs)
+                break
 
         if jobs:
             self._show_system_prompt(latex, self._checker.system_prompt(latex))

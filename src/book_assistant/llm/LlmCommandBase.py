@@ -57,6 +57,9 @@ def add_common_arguments(parser: argparse.ArgumentParser) -> None:
                         help=f"{who}: effort level (default: the model's default; ignored by local models).")
     parser.add_argument("--llm-parallel", dest="llm_parallel", type=int, default=DEFAULT_PARALLEL, metavar="N",
                         help=f"{who}: concurrent requests (default: {DEFAULT_PARALLEL}; local models: always 1).")
+    parser.add_argument("--max-requests", dest="llm_max_requests", type=int, default=None, metavar="N",
+                        help=f"{who}: for debugging, send at most N requests in all, then stop: the paragraphs that "
+                             f"follow, cached ones included, are not processed (default: no limit).")
     parser.add_argument("--cache", dest="llm_cache", default=None, metavar="FOLDER",
                         help=f"{who}: cache folder (default: .grammarcheck-cache or .llmtask-cache next to the input).")
     parser.add_argument("--no-cache", dest="llm_no_cache", action="store_true", default=False,
@@ -88,6 +91,9 @@ class LlmCommandBase(CommandBase):
         self._out = sys.stdout
         self._output: str | None = None
         self._prompts_shown: set[bool] = set()
+        self._max_requests: int | None = None
+        self._requests_left: int | None = None      # under --max-requests
+        self._stopped = False                       # --max-requests reached
 
     def process_args(self, parser: argparse.ArgumentParser) -> None:
         add_common_arguments(parser)
@@ -99,6 +105,10 @@ class LlmCommandBase(CommandBase):
             raise ValueError(f"--context-paragraphs must not be negative, got: {args.llm_context}")
         if args.llm_parallel < 1:
             raise ValueError(f"--llm-parallel must be at least 1, got: {args.llm_parallel}")
+        if args.llm_max_requests is not None and args.llm_max_requests < 1:
+            raise ValueError(f"--max-requests must be at least 1, got: {args.llm_max_requests}")
+        self._max_requests = self._requests_left = args.llm_max_requests
+        self._stopped = False
         self._timeout(args, None)                   # validated now, before any request
         self._line_range = parse_range(args.llm_paragraphs)
 
@@ -207,6 +217,19 @@ class LlmCommandBase(CommandBase):
                     debug(f"{label}: {type(e).__name__}: {e}")
                     results[key] = e
         return results
+
+    def _allow_requests(self, wanted: int) -> bool:
+        """Whether *wanted* more requests fit in --max-requests. If they don't, the command stops: this and the
+        following paragraphs, and the following files, are not processed."""
+        if self._stopped:
+            return False
+        if self._requests_left is not None:
+            if wanted > self._requests_left:
+                self._stopped = True
+                log(f"Stopping: --max-requests {self._max_requests} reached.")
+                return False
+            self._requests_left -= wanted
+        return True
 
     @staticmethod
     def _failure(e: Exception) -> str:

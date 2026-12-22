@@ -239,6 +239,7 @@ cap03.txt[42] [variant 2: 1/5] no findings
 | `--llm-parallel <n>`         | Concurrent requests (default: 4). Local models: always 1.                                         |
 | `--show-unconfirmed`         | Also show the findings that the model itself found not to be violations, marked `[unconfirmed]`. |
 | `--report <file>`            | Also write the findings to this JSON Lines file (overwritten).                                    |
+| `--max-requests <n>`         | For debugging: send at most n requests in all, then stop; the paragraphs that follow, cached ones included, are not processed. |
 | `--cache <folder>`           | Cache folder (default: `.grammarcheck-cache` next to the input).                                 |
 | `--no-cache`                 | Neither read nor write the cache.                                                                 |
 | `--runs <n>`                 | Accumulate at least *n* runs for each paragraph, adding to the cache, and report the union of their findings (default: 1). |
@@ -250,7 +251,7 @@ cap03.txt[42] [variant 2: 1/5] no findings
 | `--dry-run`                  | Show the active rules and how many paragraphs would be sent, without calling the API (no API key needed). |
 | `--debug`                    | Enable verbose logging, including the system prompt and the token usage of each request.         |
 
-`--prompt-file`, `--paragraphs`, `--context-paragraphs`, `--llm-model`, `--llm-effort`, `--llm-parallel`, `--cache`, `--no-cache`, `--verbose` and `--verbose-thinking` are shared with [`llmtask`](LLMTASK.md), which performs a task described in a prompt on the same files.
+`--prompt-file`, `--paragraphs`, `--context-paragraphs`, `--llm-model`, `--llm-effort`, `--llm-parallel`, `--max-requests`, `--cache`, `--no-cache`, `--verbose` and `--verbose-thinking` are shared with [`llmtask`](LLMTASK.md), which performs a task described in a prompt on the same files.
 
 ---
 

@@ -114,6 +114,7 @@ The default folder is `.llmtask-cache` next to the input, separate from the cach
 | `--llm-model <model>`        | Claude model (default: `claude-sonnet-5-5`), or a local model: a Hugging Face id or a folder (see [Local models](GRAMMARCHECK.md#local-models)). |
 | `--llm-effort <level>`       | Effort level: `low`, `medium`, `high`, `xhigh`, `max` (default: the model's default). Ignored by local models. |
 | `--llm-parallel <n>`         | Concurrent requests (default: 4). Local models: always 1.                                         |
+| `--max-requests <n>`         | For debugging: send at most n requests in all, then stop; the paragraphs that follow, cached ones included, are not processed. |
 | `--cache <folder>`           | Cache folder (default: `.llmtask-cache` next to the input).                                      |
 | `--no-cache`                 | Neither read nor write the cache.                                                                 |
 | `--verbose`                  | Show the prompts and the responses as they are exchanged; requests are sent one at a time.        |

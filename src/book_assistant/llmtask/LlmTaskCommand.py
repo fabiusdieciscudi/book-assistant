@@ -65,6 +65,8 @@ class LlmTaskCommand(LlmCommandBase):
             raise RuntimeError(f"{self._totals['failed']} requests failed.")
 
     def _run(self, args, path: Path) -> None:
+        if self._stopped:                           # --max-requests
+            return
         file_name = path.name
         latex = is_latex(path)
         paragraphs = read_any_paragraphs(path, skip_title=False)
@@ -102,6 +104,12 @@ class LlmTaskCommand(LlmCommandBase):
                 f"{len(jobs)} to send.")
             self._totals["requests"] += len(requests)
             return
+
+        for n, (request, _, _) in enumerate(jobs):  # --max-requests: the requests in order, up to the limit
+            if not self._allow_requests(1):
+                requests = requests[:request]
+                jobs = jobs[:n]
+                break
 
         if jobs:
             self._show_system_prompt(latex, self._task.system_prompt(latex))
