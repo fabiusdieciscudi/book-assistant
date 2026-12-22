@@ -15,7 +15,7 @@ import librosa
 import numpy as np
 import soundfile as sf
 from book_assistant.CommandBase import CommandBase
-from book_assistant.Commons import count_words, log, read_dict, yellow, cyan, debug, single_channel, measure_time, warning
+from book_assistant.Commons import count_words, log, read_dict, orange, cyan, debug, single_channel, measure_time, warning
 from .AbstractTTS import AbstractTTS
 from .AzzurraVoiceTTS import AzzurraVoiceTTS
 from .MacOSTTS import MacOSTTS
@@ -1192,9 +1192,9 @@ class TTSCommand(CommandBase):
                         tts_instruct = "default"
 
                     if not dry_run and (prev_speaker != speaker or prev_instruct != instruct):
-                        log(f"Changed speaker: {yellow(speaker)}, voice: {yellow(tts_name)}, instruct: {yellow(instruct)}"
+                        log(f"Changed speaker: {orange(speaker)}, voice: {orange(tts_name)}, instruct: {orange(instruct)}"
                             + (" (as effect)" if instruct_effects else "")
-                            + (f", params: {yellow(_format_voice_params(voice_params))}" if voice_params else ""))
+                            + (f", params: {orange(_format_voice_params(voice_params))}" if voice_params else ""))
 
                     if instruct != "default" and speaker != speaker_variant and not instruct_effects:
                         instruct_key = f"{tts.prefix()}.{instruct}"
