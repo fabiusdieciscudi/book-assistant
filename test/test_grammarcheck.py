@@ -14,7 +14,7 @@ from book_assistant.grammarchecker.GrammarCheckerCommand import (GrammarCheckerC
                                                                  _sentence_bounds)
 from book_assistant.llm.Paragraphs import (Paragraph, parse_range as _parse_range, read_paragraphs as _read_paragraphs,
                                            read_tex_paragraphs as _read_tex_paragraphs)
-from book_assistant.Commons import MAGENTA, RESET
+from book_assistant.Commons import MAGENTA, ORANGE, RED, RESET
 from book_assistant.grammarchecker.LlmChecker import Finding, ResultCache, accumulate
 from book_assistant.grammarchecker.Rules import load_rules, read_settings, select_rules, serialise_rules
 
@@ -297,14 +297,15 @@ def test_sentence_bounds(excerpt, sentence):
     assert text[first:last] == sentence
 
 
-def test_excerpt_in_purple_and_fallback():
+def test_excerpt_in_red_corrections_in_purple_explanation_in_orange_and_fallback():
     command = GrammarCheckerCommand()
     command._levels = {"CONG-03": "error"}
     paragraph = Paragraph(5, "Era tardi. Voglio che vieni subito. Poi uscì.")
     line = command._format("c.txt", paragraph, Finding("CONG-03", "che vieni", ("che venga", "che tu venga"), "x"), True)
-    assert (f"Voglio {MAGENTA}che vieni{RESET} subito.\n"
+    assert (f"Voglio {RED}che vieni{RESET} subito.\n"
             f"    1 → Voglio {MAGENTA}che venga{RESET} subito.\n"
-            f"    2 → Voglio {MAGENTA}che tu venga{RESET} subito.\n") in line
+            f"    2 → Voglio {MAGENTA}che tu venga{RESET} subito.\n"
+            f"    {ORANGE}x{RESET}\n") in line
     assert "Era tardi" not in line and "Poi uscì" not in line
 
     line = command._format("c.txt", paragraph, Finding("CONG-03", "che sia", ("che è",), "x", False), False)

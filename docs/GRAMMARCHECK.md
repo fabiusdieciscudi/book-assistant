@@ -155,7 +155,7 @@ The default folder is `.grammarcheck-cache` in the folder being checked (or next
 
 ## Output
 
-Findings are printed to stdout, ordered by their position in the paragraph. Each finding shows the whole sentence that contains it, with the text to be corrected in purple; then one numbered line for each alternative correction (up to `--corrections`, default 5, the best first), with the same sentence and the correction in purple; then the explanation:
+Findings are printed to stdout, ordered by their position in the paragraph. Each finding shows the whole sentence that contains it, with the text to be corrected in red; then one numbered line for each alternative correction (up to `--corrections`, default 5, the best first), with the same sentence and the correction in purple; then the explanation, in orange:
 
 ```
 cap03.txt[42] SUB-09 warning Arrivati alla stazione, Marco propose a Lucia un caffè.

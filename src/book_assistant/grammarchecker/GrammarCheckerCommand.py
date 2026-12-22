@@ -15,8 +15,9 @@ import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
-from book_assistant.Commons import log, debug, error, warning, red, yellow, cyan, magenta2
+from book_assistant.Commons import log, debug, error, warning, red, red2, yellow, cyan, magenta2, orange
 from book_assistant.grammarchecker.LlmChecker import LlmChecker, ResultCache, Finding, DEFAULT_CORRECTIONS, \
     accumulate
 from book_assistant.grammarchecker.Rules import LEVELS, load_rules, read_settings, select_rules
@@ -285,13 +286,14 @@ class GrammarCheckerCommand(LlmCommandBase):
         sentences = _sentences(paragraph.text, finding)
         if sentences:
             (original, start, end), corrected = sentences
-            before = _mark(original, start, end, colour)
-            afters = [_mark(text, c_start, c_end, colour) for text, c_start, c_end in corrected]
+            before = _mark(original, start, end, red2 if colour else None)
+            afters = [_mark(text, c_start, c_end, magenta2 if colour else None) for text, c_start, c_end in corrected]
         else:
             before, afters = f"«{finding.excerpt}» (?)", [f"«{c}»" for c in finding.corrections]
         lines = [f"{file_name}[{_finding_line(paragraph, finding)}] {prefix}{finding.rule_id} {level_text} {before}"]
         lines += [f"    {n} → {after}" for n, after in enumerate(afters, start=1)]
-        lines += [f"    {finding.explanation}", ""]                 # blank line between findings
+        explanation = orange(finding.explanation) if colour else finding.explanation
+        lines += [f"    {explanation}", ""]                         # blank line between findings
         return "\n".join(lines)
 
     def _write_report(self, file_name: str, paragraph: Paragraph, finding: Finding, cached: bool, **extra) -> None:
@@ -334,9 +336,9 @@ def _sentences(paragraph: str, finding: Finding) \
     return (sentence, start, end), corrected
 
 
-def _mark(text: str, start: int, end: int, colour: bool) -> str:
-    """*text* with [start, end) in purple, or in {braces} without colours."""
-    return magenta2(text, start, end) if colour else f"{text[:start]}{{{text[start:end]}}}{text[end:]}"
+def _mark(text: str, start: int, end: int, colour: Callable[[str, int, int], str] | None) -> str:
+    """*text* with [start, end) coloured by *colour*, or in {braces} without colours."""
+    return colour(text, start, end) if colour else f"{text[:start]}{{{text[start:end]}}}{text[end:]}"
 
 
 def _locate(paragraph: str, excerpt: str) -> tuple[int, int] | None:

@@ -37,6 +37,7 @@ GREEN   = "\033[32m"
 BLUE    = "\033[34m"
 MAGENTA = "\033[35m"
 CYAN    = "\033[36m"
+ORANGE  = "\033[38;5;208m"   # from the 256-colour palette: there is no orange among the basic colours
 RESET   = "\033[0m"   # Resets all attributes back to the terminal default.
 
 def coloured(line: str, start_pos: int, end_pos: int, colour: str) -> str:
@@ -99,6 +100,14 @@ def cyan2(line: str, start_pos: int, end_pos: int) -> str:
 def cyan(line: str) -> str:
     """Colour the entire *line* in cyan."""
     return cyan2(line, 0, len(line))
+
+def orange2(line: str, start_pos: int, end_pos: int) -> str:
+    """Colour a substring of *line* in orange."""
+    return coloured(line, start_pos, end_pos, ORANGE)
+
+def orange(line: str) -> str:
+    """Colour the entire *line* in orange."""
+    return orange2(line, 0, len(line))
 
 def count_words(text: str) -> int:
     """Return the number of whitespace-delimited tokens in *text*.
