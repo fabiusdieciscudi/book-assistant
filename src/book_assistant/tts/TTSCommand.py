@@ -482,6 +482,8 @@ class TTSCommand(CommandBase):
                             help="Speaker names in the subtitles (name: name to show), e.g. translated (requires --subtitle-speakers)")
         parser.add_argument("--paragraph-pause",    type=float, default=0.1,
                             help="Silence in seconds between a paragraph (a line) and the next one (default: 0.1)")
+        parser.add_argument("--end-pause",          type=float, default=0.0,
+                            help="Silence in seconds at the end of the chapter, i.e. of the output (default: 0)")
         parser.add_argument("--retries",            type=int,   default=CheckParams.retries,
                             help="Qwen3: times a segment with skipped text or a different speaker is generated again; 0 disables the checks"
                                  f" (default: {CheckParams.retries})")
@@ -528,6 +530,7 @@ class TTSCommand(CommandBase):
                     subtitle_speakers=args.subtitle_speakers,
                     speaker_name_patches=args.speaker_name_patches,
                     paragraph_pause=args.paragraph_pause,
+                    end_pause=args.end_pause,
                     language=args.language or DEFAULT_LANGUAGE,
                     check_params=CheckParams(retries=args.retries,
                                              min_seconds_per_word=args.min_seconds_per_word,
@@ -585,6 +588,7 @@ class TTSCommand(CommandBase):
                subtitle_speakers=False,
                speaker_name_patches=None,
                paragraph_pause=0.1,
+               end_pause=0.0,
                language=DEFAULT_LANGUAGE,
                check_params: CheckParams = CheckParams(),
                dry_run=False) -> None:
@@ -623,6 +627,9 @@ class TTSCommand(CommandBase):
         if paragraph_pause < 0:
             raise ValueError(f"--paragraph-pause can't be negative: {paragraph_pause}")
         self._new_line_silence_duration = paragraph_pause
+        if end_pause < 0:
+            raise ValueError(f"--end-pause can't be negative: {end_pause}")
+        self._end_pause_duration = end_pause
         self._pause_silence_duration    = 1
         self._pause_lines         = _DEFAULT_PAUSE_LINES
         self._format              = format.upper()
@@ -753,6 +760,11 @@ class TTSCommand(CommandBase):
         if self._ambience:
             full_waveform = mix_ambience(full_waveform, self._ambience, self._sounds, self._sample_rate)
             log(f"Ambience: {sum(1 for e in self._ambience if e.name)} sounds mixed")
+        if self._end_pause_duration:            # after the ambience: a true silence
+            pause = np.zeros((int(self._end_pause_duration * self._sample_rate),) + full_waveform.shape[1:],
+                             dtype=full_waveform.dtype)
+            full_waveform = np.concatenate([full_waveform, pause])
+            log(f"End pause: {self._end_pause_duration:g} seconds")
         log(f"Total generated samples: {len(full_waveform)}, {len(full_waveform) / self._sample_rate:.1f} seconds, "
             f"{'stereo' if is_stereo(full_waveform) else 'mono'}")
         buffer = io.BytesIO()

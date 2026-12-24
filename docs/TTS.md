@@ -511,6 +511,7 @@ ffmpeg -i chapter.lrc chapter.srt
 | `--subtitle-speakers`         | Prepend the speaker's name, as `(name)`, to the subtitles of the lines not read by the narrator; requires `--subtitles`. |
 | `--speaker-name-patches <file>` | The names shown by `--subtitle-speakers` in place of the names in the text, e.g. translated. Repeatable; requires `--subtitle-speakers`. See [Speaker name patches](#speaker-name-patches---speaker-name-patches). |
 | `--paragraph-pause <s>`       | Silence in seconds between a paragraph (a line) and the next one (default: `0.1`). |
+| `--end-pause <s>`             | Silence in seconds at the end of the chapter, i.e. of the output, after any ambience (default: `0`). |
 | `--retries <n>`               | Times a Qwen3 segment that fails the checks is generated again; `0` disables the checks (default: `2`). See [Checking the generated segments](#checking-the-generated-segments). |
 | `--min-seconds-per-word <s>`  | Minimum duration per word of a Qwen3 segment (default: `0.15`).         |
 | `--max-pitch-ratio <r>`       | Maximum pitch ratio between a cloned voice segment and its reference (default: `1.6`). |
